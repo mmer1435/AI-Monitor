@@ -1,191 +1,1202 @@
+<div align="center">
+
+<a name="aim-top"></a>
+
 # AI Monitor
 
-**English** · [简体中文](README.zh-CN.md)　|　[Build](docs/BUILD.md) · [Add an adapter](docs/ADAPTERS.md) · [Privacy](PRIVACY.md)
+**给你的 AI 助手，配一块独立的任务状态屏。**
 
-Track AI tasks on a Windows desktop or a dedicated 4.3-inch USB touchscreen. See which sessions are working, which have finished and which need your input.
+让 AI 在后台工作，让你随时知道它们在做什么。
 
-**No display required.** Try the simulator or monitor local applications in Full Mode. No additional AI API key or server is required. The interface is in Simplified Chinese.
+Windows 原生应用 · 5 款 AI 助手 · 多会话并行监测 · ESP32 触摸屏 · 3D 打印外壳
 
-| Windows host | Display firmware | Protocol | License |
-| --- | --- | --- | --- |
-| V5.1.2 · Rust · x64 | V5.1.10 · ESP32-S3 | USB UART v2 | [GPL-3.0-only](LICENSE) |
+[![Stars](https://img.shields.io/github/stars/mmer1435/AI-Monitor?style=flat-square)](https://github.com/mmer1435/AI-Monitor/stargazers)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)](docs/BUILD.md)
+[![Host](https://img.shields.io/badge/Host-V5.1.2-blue?style=flat-square)](rust-host/)
+[![Firmware](https://img.shields.io/badge/Firmware-V5.1.10-orange?style=flat-square)](firmware/)
+[![ESP32](https://img.shields.io/badge/ESP32--S3-Supported-red?style=flat-square)](firmware/BOARD.md)
+[![License](https://img.shields.io/badge/License-GPL--3.0--only-green?style=flat-square)](LICENSE)
+[![3D Print](https://img.shields.io/badge/3D_Print-MIT-green?style=flat-square)](hardware/enclosures/)
 
-## Currently Supported Applications (Extensible)
+🇨🇳 **简体中文** · 🇺🇸 [English](README.en.md)
 
-| Application | Scope |
-| --- | --- |
-| OpenAI Codex | Main work sessions, with child tasks filtered out |
-| DeepSeek Harness | Local sessions and requests |
-| Doubao Desktop | Agent tasks only, excluding ordinary chat |
-| Kimi Code | Local coding tasks |
-| Tencent WorkBuddy | Project activity and window state |
+[📖 项目介绍](#aim-intro) · [✨ 功能展示](#aim-features) · [🚀 快速开始](#aim-start) · [📟 制作实体屏](#aim-hardware) · [🧊 3D 打印模型](#aim-cases) · [❓ 常见问题](#aim-faq) · [💬 提交反馈](https://github.com/mmer1435/AI-Monitor/issues)
 
-[Extend the source](docs/ADAPTERS.md) to support more applications. This version has five fixed slots. Adding a sixth requires updating and rebuilding both the host and firmware.
+</div>
 
-The home screen cycles through each application's sessions every five seconds. Open a card to keep one session in view. Progress, elapsed time, tool calls, token usage and model information depend on the records each application provides.
+---
 
-## Hardware and Estimated Cost
+> [!TIP]
+> **没有 ESP32 开发板？没关系。**
+>
+> AI Monitor 内置完整的电脑端显示界面和模拟演示功能。即使没有任何额外硬件，也可以在 Windows 上体验和使用本机任务监测。
 
-AI Monitor can run entirely on your Windows PC. For a dedicated desktop display, you need an ESP32-S3 touchscreen development board, a USB data cable and an optional 3D-printed enclosure.
+<a name="aim-nav"></a>
 
-No additional microcontroller, Raspberry Pi or custom PCB is required.
+## 🧭 快速导航
 
-### Recommended Hardware
+| 了解项目 | 开始使用 | 硬件制作 | 开发与支持 |
+|---|---|---|---|
+| [📖 项目介绍](#aim-intro) | [🚀 快速开始](#aim-start) | [📟 制作实体屏](#aim-hardware) | [⚙️ 工作原理](#aim-how) |
+| [✨ 核心功能](#aim-features) | [🤖 AI 一键部署](#aim-ai-setup) | [🔧 硬件选型](#aim-board) | [📂 项目结构](#aim-structure) |
+| [🧠 支持的应用](#aim-apps) | [💻 手动部署](#aim-manual) | [💰 制作成本](#aim-cost) | [🛠️ 参与开发](#aim-contribute) |
+| [🖥️ 使用方式](#aim-modes) | [🎛️ 日常使用](#aim-daily) | [⚡ 固件烧录](#aim-flash) | [🔌 拓展 AI 应用](docs/ADAPTERS.md) |
+| [🔒 数据与隐私](#aim-privacy) | [❓ 常见问题](#aim-faq) | [🧊 3D 打印外壳](#aim-cases) | [📜 开源协议](#aim-license) |
+| [🤝 AI 辅助开发](#aim-disclosure) | [💬 问题反馈](https://github.com/mmer1435/AI-Monitor/issues) | [📐 外壳模型下载](hardware/enclosures/) | [⭐ 支持项目](#aim-support) |
 
-| Item | Specification |
-| --- | --- |
-| Board | Waveshare ESP32-S3 with the original 4.3-inch capacitive touchscreen |
-| Resolution | 800 × 480 |
-| Flash / PSRAM | 16 MB / 8 MB |
-| Power and communication | USB-C via the UART port |
+---
 
-Check the board markings, touch option and port layout against the [board notes](firmware/BOARD.md) before ordering from Waveshare or an electronics distributor. Both the firmware and enclosures were designed for the original touchscreen version. The 4.3B, 4.3C and non-touch variants remain unverified.
+<a name="aim-intro"></a>
 
-### Estimated Build Cost
+## 当你同时使用多个 AI 助手
 
-| Component | Tablet R4 | Triangular V1.1 |
-| --- | ---: | ---: |
-| ESP32-S3 touchscreen board, tax included | ¥195 | ¥195 |
-| Bambu PLA Basic used | 71.09 g | 103.60 g |
-| Filament cost | ¥8.58 | ¥12.50 |
-| Screws, inserts and feet | None | ¥5–15 |
-| **Estimated total** | **¥203.58** | **¥212.50–222.50** |
+你有没有遇到过这样的情况？
 
-**With access to a 3D printer, budget approximately 200–225 CNY for one AI Monitor.**
+- Codex 正在帮你修改代码，你切换到了另一个窗口，却不知道它什么时候会完成。
+- DeepSeek Harness 在后台执行任务，实际上已经等待你确认权限十几分钟了。
+- 豆包正在生成一份文档，你需要反复切回去查看进度。
+- 同一个 AI 软件中同时运行着几个任务，你已经记不清哪个会话在做什么。
+- 你以为 AI 还在努力工作，打开窗口才发现它早就停止了。
 
-The filament estimate uses the Bambu Lab US store price of USD 17.99 for a single 1 kg spool of PLA Basic, approximately 120.64 CNY/kg at the Bank of China reference rate on December 20, 2026. Each build is charged only for the filament used in the full-plate slice. Printing the triangular fit-test parts separately will use additional material. The board price includes tax. Estimates exclude the USB cable, printer, tools, electricity, shipping and failed prints.
+随着 AI 助手越来越多，我们逐渐习惯把不同的工作交给不同的 AI。
 
-## 3D-Printed Enclosures
+但与此同时，查看进度、处理确认请求、检查执行结果，也开始占用越来越多的注意力。
 
-Two fixed-angle enclosure designs are available under the [MIT License](hardware/enclosures/LICENSE). You may print, modify and redistribute the designs.
+**AI Monitor 就是为了解决这个问题而诞生的。**
 
-### Option 1 — Tablet Enclosure R4
+把分散在不同应用、不同窗口、不同会话中的任务状态集中显示，让你不必为了查看进度而频繁打断手头的工作。
 
-**✅ Physically tested and functional. Recommended for first-time builds.**
+你可以继续写代码、看视频、玩游戏，或者处理其他事情。
 
-![Tablet enclosure stand](docs/images/tablet-r4.png)
+偶尔看一眼桌边的小屏幕，就知道哪些 AI 还在工作，哪些已经完成，哪些正在等待你。
 
-The tablet design keeps the body compact while simplifying printing and assembly.
+<div align="right">
 
-The front cover snaps onto the rear housing. Two removable feet hold the screen at a fixed 50° angle to the desk. Remove the feet for easier storage.
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
 
-- Screwless assembly without threaded inserts or adhesive.
-- Four printed parts with no supports required.
-- Clearance for the USB connector and display ribbon cables.
-- Print projects with and without a brim.
-- Approximately 71 g of PLA.
+</div>
 
-[Download tablet enclosure files](hardware/enclosures/tablet-r4/) · [With brim](hardware/enclosures/tablet-r4/Full.3mf) · [Without brim](hardware/enclosures/tablet-r4/Full-NoBrim.3mf)
+---
 
-### Option 2 — Triangular Enclosure V1.1
+<a name="aim-features"></a>
 
-**⚠️ Not physically tested. CAD geometry and slicing checks have passed. Physical fit and assembly remain unverified.**
+## 一分钟看懂 AI Monitor
 
-![Triangular enclosure design](docs/images/triangular-v1.1.png)
+| 🖥️ 电脑端监测 | 📟 独立实体屏 | 🤖 多 AI 协同使用 |
+|---|---|---|
+| 在 Windows 上读取本地 AI 应用的工作状态，支持后台运行和桌面预览。 | 通过一根 USB 数据线连接 ESP32 触摸屏，将任务状态显示在独立屏幕上。 | 同时查看多个 AI 助手和多个独立会话的执行情况。 |
 
-The triangular design integrates the stand into the housing. Triangular side walls and internal reinforcement support the display without separate external feet.
+### 01 · 一眼看清所有 AI 的工作状态
 
-The board attaches to an internal carrier through its original mounting points. The rear housing is secured from underneath. The fixed 50° viewing angle is intended for permanent desktop placement.
+假设你同时安排了以下五项工作。
 
-- Three main components consisting of a bezel, internal carrier and rear housing.
-- Screw-fastened construction for easier disassembly.
-- Recesses for anti-slip feet.
-- A separate fit-test project for checking tolerances before printing the complete enclosure.
-- Approximately 104 g of PLA.
+| AI 助手 | 当前任务 | 工作状态 | 进度 |
+|---|---|---|---|
+| Codex | 编写 USB 通信模块 | 🔵 执行中 | 3/5 |
+| DeepSeek Harness | 修改显示配置 | 🟡 待审批 | 2/3 |
+| 豆包 | 生成会议摘要 | 🔵 生成中 | 2/4 |
+| Kimi Code | 分析项目文件 | 🟢 已完成 | 6/6 |
+| WorkBuddy | 等待补充需求 | 🟡 等待输入 | 2/4 |
 
-#### Additional hardware
+*以上为模拟任务示例，实际显示内容取决于各应用提供的本地工作记录。*
 
-| Component | Specification | Quantity |
-| --- | --- | ---: |
-| Socket head cap screws | M2.5 × 6 mm | 8 |
-| Through-hole heat-set inserts | M2.5, 4 mm long, 4 mm OD | 4 |
-| Adhesive rubber feet | Ø10 × 0.5 mm | 4 |
+你可以快速判断当前最需要处理的事情。
 
-One additional insert is recommended for testing.
+正在工作的 AI 可以继续运行，已经完成的任务可以稍后检查，等待审批和输入的任务则可以优先处理。
 
-[Download triangular enclosure files](hardware/enclosures/triangular-v1.1/) · [Fit test](hardware/enclosures/triangular-v1.1/Fit-Test.3mf) · [Full build](hardware/enclosures/triangular-v1.1/Full.3mf)
+### 02 · 用颜色判断 AI 是否还在工作
 
-### Which Design Should I Choose?
+AI Monitor 使用不同颜色和呼吸灯效果表示任务状态。
 
-| Feature | Tablet | Triangular |
-| --- | --- | --- |
-| Physical testing | Passed | Pending |
-| Design priority | Compact and easy to store | Integrated desktop housing |
-| Viewing angle | Fixed 50° | Fixed 50° |
-| External stand | Removable | None |
-| Screws | None | 8 |
-| Print supports | No | Yes |
-| Estimated print time | 3 h 42 min | 5 h 36 min |
-| Assembly difficulty | Lower | Higher |
+| 状态灯 | 工作状态 | 你需要做什么 |
+|---|---|---|
+| 🔵 蓝色呼吸 | 执行中、思考中、生成中 | 等待任务继续执行 |
+| 🟢 绿色呼吸 | 空闲中 | 可以安排新任务 |
+| 🟢 绿色常亮 | 已完成 | 查看执行结果 |
+| 🟡 黄色 | 待审批、等待输入、待复核 | 前往原应用确认 |
+| 🟠 橙色 | 中断、重试、读取异常 | 检查任务是否正常 |
+| 🔴 红色 | 执行失败、高风险提醒 | 检查具体原因 |
 
-Choose the tablet enclosure for a tested first build. The triangular design is available for users who prefer an integrated housing and are comfortable testing a prototype.
+即使没有仔细阅读屏幕上的文字，也可以通过颜色快速了解任务的大致状态。
 
-### Printing Recommendations
+黄色状态也可能表示进度长时间未更新，具体原因请查看任务详情。
 
-The supplied 3MF projects were prepared using the following equipment and settings.
+### 03 · 同一个 AI，也可以同时监测多个任务
 
-- Bambu Lab A1
-- 0.4 mm nozzle
-- Bambu PLA Basic
-- Textured PEI plate
-- 0.20 mm nominal layer height
+你可以让 Codex 同时处理多个项目，也可以在同一个 AI 应用中开启不同的工作会话。
 
-Open the 3MF files as projects in Bambu Studio and preserve the original scale and orientation. STL files are available for other slicers. STEP files are provided for design modifications.
+AI Monitor 会尽可能区分这些独立任务。
 
-Disconnect power before assembly. Avoid applying pressure to the glass or ribbon cables. Material shrinkage, printer calibration and USB connector dimensions may affect the fit.
+- 同一应用存在多个工作会话时，首页每 5 秒自动轮播。
+- 点击某个应用进入详情后，当前会话固定显示。
+- 点击「下一页」手动切换同一应用的其他会话。
+- 返回首页后恢复自动轮播。
+- 每个已完成的任务独立保留，最长显示 30 分钟。
 
-## Quick start
+不同任务拥有各自的状态、进度和完成时间。
 
-GitHub's **Download ZIP** contains source code. [Build a portable Windows package](docs/BUILD.md) or start with a trusted package for your version.
+### 04 · 查看 AI 到底做了多少工作
 
-### Desktop only
+点击应用卡片，可以进一步查看任务详情。
 
-1. Extract the entire portable package into a writable folder. Run `AI Monitor.exe`. The packaged app needs neither Python nor Rust.
-2. Select **监测设置** (Monitoring settings). Choose apps and visibility, then **保存** (Save). All five adapters and full details are enabled by default.
-3. Select **进入完整模式** (Full Mode). Open the control panel with F2 and choose **本机监测** (Local) or **模拟演示** (Demo).
-4. Start a task in a supported desktop application. Select the lower part of a detail card to request a window switch. Check the actual session in the original app.
+| 信息 | 说明 |
+|---|---|
+| 当前任务 | AI 正在处理的工作内容 |
+| 当前状态 | 正在执行、等待输入、完成等 |
+| 窗口状态 | 前台、后台、最小化等 |
+| 工作时间 | 当前任务已执行的时间 |
+| 工具调用 | 当前任务调用工具的次数 |
+| Token 用量 | 可获取的 Token 消耗记录 |
+| 当前模型 | 正在使用的 AI 模型 |
+| 执行步骤 | 已完成、正在执行和待执行的步骤 |
 
-### With a pre-flashed touchscreen
+部分 AI 应用无法提供全部信息。缺少可靠记录时，AI Monitor 会隐藏对应字段，不会凭空估算进度或消耗。
 
-Use the **Waveshare ESP32-S3 with the original 4.3-inch capacitive touchscreen**, 800 × 480, 16 MB flash and 8 MB PSRAM. Versions 4.3B, 4.3C and non-touch boards are unverified. Read the [board notes](firmware/BOARD.md) and [flash and recovery guide](firmware/FLASH.md) before writing to a board.
+### 05 · 轻触屏幕，回到正在工作的应用
 
-1. Select **仅状态** (Status Only) in monitoring settings before connecting if details are sensitive.
-2. Connect a USB-C data cable to the **UART** port. Keep the Windows host running.
-3. Check for **连接正常** (Connected) and verify the firmware version. If prompted, select the correct COM port. Check the cable, driver and competing serial programs if detection fails.
-
-Handle approvals and answers in the original application. Demo actions only affect simulated data. Switching sources also changes what a connected display shows.
-
-### Copy this prompt to an AI assistant
+当某个 AI 完成任务，或者需要你输入内容时，可以尝试直接从任务详情页切换到对应的电脑应用。
 
 ```text
-Help me set up https://github.com/mmer1435/AI-Monitor on Windows.
-Read README.md, docs/BUILD.md and PRIVACY.md. Check my local environment.
-Verify an official portable package if one is available. Otherwise build
-from source. Keep all assets, run --check-lite and --self-test, then verify
-desktop monitoring. Without hardware, use Full Mode. With a display,
-check the board SKU, UART port and firmware first. Ask before installing
-dependencies or changing system settings. Never upload private work logs
-or approve real requests. Do not flash hardware without separate approval,
-a verified backup and a recovery plan. Report what passed, what was
-skipped, any errors and how to exit.
+发现待处理任务
+       ↓
+点击应用卡片
+       ↓
+查看任务详情
+       ↓
+点击详情下半区域
+       ↓
+电脑切换到对应 AI 应用
 ```
 
-## Status and controls
+当前版本支持尝试唤起对应应用窗口。受 Windows 前台窗口限制及不同应用自身机制影响，多窗口情况下无法保证每次都能定位到具体会话。
 
-| Light | Meaning |
-| --- | --- |
-| Pulsing blue | Working, thinking or generating |
-| Pulsing / solid green | Idle / complete |
-| Yellow | Input, review or progress update pending |
-| Orange | Interrupted, retrying or unable to read records |
-| Red | Failure or high-risk alert |
+> [!IMPORTANT]
+> 真实任务的授权、审批、拒绝和回答仍需在原 AI 应用中完成。AI Monitor 不会自动替你批准操作。
 
-F2 controls · F8 diagnostics · F9 devices · F10 compact mode. Closing the window hides it. Use **退出** (Exit) from the system tray to stop monitoring. Disable login startup before removing the folder.
+<div align="right">
 
-## Data and development
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
 
-Windows reads enabled local work records, processes and window information. There is no built-in cloud reporting. USB serial traffic is unencrypted. Connect only trusted hardware. Share synthetic examples when reporting issues.
+</div>
 
-[Architecture and protocol](docs/PROTOCOL.md) · [Copyright and source](COPYRIGHT.md) · [Third-party icons and dependencies](THIRD_PARTY_NOTICES.md) · [AI disclosure](AI_DISCLOSURE.md) · [Limitations](DISCLAIMER.md)
+---
 
-The Windows host and ESP32 firmware are licensed under [GPL-3.0-only](LICENSE). The 3D-printable enclosure designs are licensed under the [MIT License](hardware/enclosures/LICENSE).
+<a name="aim-apps"></a>
+
+## 目前支持的应用（可自由拓展）
+
+目前已经接入以下五款 AI 应用。
+
+| 应用 | 主要监测内容 | 支持情况 |
+|---|---|---|
+| **OpenAI Codex** | 编程任务、工具调用、主工作会话 | ✅ 已支持 |
+| **DeepSeek Harness（DSH）** | 本地工作会话、执行状态及请求 | ✅ 已支持 |
+| **豆包桌面端** | 工作任务、执行过程及完成状态 | ✅ 已支持 |
+| **Kimi Code** | 编码任务、本地工作记录 | ✅ 已支持 |
+| **腾讯 WorkBuddy** | 项目任务、工作状态及窗口信息 | ✅ 已支持 |
+
+无需安装全部五款应用，只需要开启你实际使用的软件。
+
+AI Monitor 会根据正在运行的应用动态调整首页布局。
+
+- 只运行一个 AI 时，显示更详细的单应用界面。
+- 同时运行多个 AI 时，自动调整卡片布局。
+- 应用最小化或驻留后台后，仍可继续监测。
+- 没有运行受支持的应用时，显示时钟页面。
+
+### 想接入其他 AI？
+
+欢迎根据自己的需求拓展。
+
+例如 Claude Code、Gemini CLI、Cursor，以及其他能够提供本地工作记录的 AI 软件，都可以作为后续适配方向。
+
+当前版本采用固定五个应用槽位的架构。替换现有应用或增加新的应用，需要修改对应源码并重新编译。
+
+部分应用自身的技术限制也会影响可监测的范围。
+
+👉 [查看 AI 应用拓展教程](docs/ADAPTERS.md)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-modes"></a>
+
+## 两种使用方式，选择适合你的
+
+### 📟 方式一　搭配 ESP32 实体屏（推荐）
+
+**在你的显示器旁边，增加一块专属于 AI 的任务状态屏。**
+
+通过一根 USB 数据线，将 ESP32 触摸屏连接到电脑。
+
+电脑端程序可以隐藏到系统托盘，实体屏持续显示任务状态，无需额外占用电脑桌面的显示空间。
+
+```mermaid
+flowchart LR
+    A[Codex] --> F
+    B[DeepSeek Harness] --> F
+    C[豆包] --> F
+    D[Kimi Code] --> F
+    E[WorkBuddy] --> F
+
+    F["AI Monitor<br/>Windows 上位机"]
+    F --> G[电脑端预览]
+    F <-->|USB 数据线| H["ESP32-S3<br/>4.3 英寸触摸屏"]
+```
+
+Windows 上位机负责读取和判断任务状态，ESP32 负责显示内容和处理触摸交互。
+
+- 一根 USB 数据线完成通信和供电。
+- 无需额外配置 Wi-Fi。
+- 无需部署服务器。
+- 无需额外申请 AI API Key。
+- 无需自行设计 PCB。
+- 支持断线重连和后台运行。
+- 提供两套开源 3D 打印外壳。
+
+拥有 3D 打印机的情况下，预计只需 **200～225 元** 即可完成制作。
+
+实体屏需要配合 Windows 上位机使用，无法脱离电脑独立监测 AI 任务。
+
+[📟 查看硬件制作教程](#aim-hardware) · [💰 查看制作成本](#aim-cost) · [🧊 下载外壳模型](hardware/enclosures/)
+
+### 🖥️ 方式二　只使用电脑
+
+**额外硬件成本为 0 元。**
+
+如果你暂时没有开发板，或者只是想体验多 AI 任务监测，可以直接使用电脑端的完整模式。
+
+Windows 程序内置了与实体屏相对应的预览界面。
+
+| 功能 | 支持情况 |
+|---|---|
+| 本机 AI 任务监测 | ✅ |
+| 多应用同时显示 | ✅ |
+| 多会话轮播 | ✅ |
+| 任务详情查看 | ✅ |
+| 应用窗口切换 | ✅ |
+| 模拟任务演示 | ✅ |
+| 状态诊断 | ✅ |
+| 隐私显示设置 | ✅ |
+
+适合拥有多个显示器、希望先体验功能，或者暂时不打算购买硬件的用户。
+
+[🚀 立即开始使用](#aim-start) · [🤖 让 AI 帮你部署](#aim-ai-setup)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-start"></a>
+
+## 快速开始
+
+> [!TIP]
+> 如果你不熟悉编程，可以直接复制下方的提示词，让你的 AI 编程助手协助完成部署。
+
+<a name="aim-ai-setup"></a>
+
+### 让 AI 帮你安装
+
+复制以下内容，发送给具备本地文件操作及终端执行能力的 AI 编程助手。
+
+```text
+请帮我在当前 Windows 电脑上部署 AI Monitor。
+
+项目地址
+https://github.com/mmer1435/AI-Monitor
+
+请先阅读项目中的以下文件
+- README.md
+- docs/BUILD.md
+- PRIVACY.md
+- docs/PROTOCOL.md
+
+我的需求是使用 AI Monitor 监测电脑上正在运行的 AI 助手，
+并在后续根据需要连接 ESP32 实体屏。
+
+请按以下步骤操作
+
+1. 检查我的电脑系统、运行环境和已安装的相关工具。
+2. 从项目官方仓库获取最新版源码。
+3. 如果存在可信的官方 Windows 便携包，优先核对版本和校验值。
+4. 否则按照官方构建文档配置 Rust GNU 和 MinGW 工具链。
+5. 编译并打包完整的 Windows 程序，保留必要资源文件。
+6. 运行 --check-lite 和 --self-test 自检。
+7. 启动完整模式，先通过模拟演示验证界面。
+8. 切换到本机监测，检查已安装的 AI 应用能否正常识别。
+9. 告诉我程序位置、启动方法、后台运行及退出方法。
+
+注意事项
+
+- 安装依赖、修改系统配置前先征得我的同意。
+- 不要上传我的聊天记录、个人配置、密钥或原始日志。
+- 不要自动批准任何真实 AI 请求。
+- 没有实体屏时跳过硬件相关操作。
+- 未经单独确认，不要刷写 ESP32 固件。
+- 不要覆盖已有的程序、配置和固件备份。
+
+完成后请用简单易懂的中文告诉我哪些功能已经验证通过，
+哪些还需要我手动操作。
+```
+
+<a name="aim-manual"></a>
+
+### 手动部署
+
+当前仓库提供 Windows 上位机源码、ESP32 固件源码及构建工具。
+
+GitHub 中的 **Code → Download ZIP** 下载的是项目源码，使用前需要完成构建，或者使用已有的可信便携包。
+
+#### 第一步　准备 Windows 程序
+
+从源码构建需要准备以下环境。
+
+| 工具 | 用途 |
+|---|---|
+| Windows x64 | 运行平台 |
+| Rust GNU 工具链 | 编译 Windows 上位机 |
+| MinGW-w64 | 编译及链接支持 |
+| PowerShell 7.2+ | 执行构建和打包脚本 |
+
+👉 [查看完整编译与打包教程](docs/BUILD.md)
+
+已经获得完整 Windows 便携包的用户，可以跳过编译步骤。运行打包后的程序无需安装 Python 或 Rust。
+
+#### 第二步　启动 AI Monitor
+
+1. 将完整便携包解压至具有写入权限的独立文件夹。
+2. 双击 `AI Monitor.exe`。
+3. 打开「监测设置」。
+4. 选择需要监测的 AI 应用和隐私显示等级。
+5. 点击「保存」。
+
+#### 第三步　体验模拟演示
+
+1. 点击「进入完整模式」。
+2. 按下 `F2` 打开控制面板。
+3. 选择「模拟演示」。
+4. 切换不同应用和任务场景，体验界面及触摸交互。
+
+模拟演示使用虚构任务，可以体验执行、完成、审批、等待输入等不同状态，不会操作真实 AI 任务。
+
+#### 第四步　开启本机监测
+
+1. 打开你正在使用的 AI 软件。
+2. 向 AI 提交一个工作任务。
+3. 在 AI Monitor 控制面板中选择「本机监测」。
+4. 查看对应应用的任务状态和执行进度。
+
+至此，即使没有 ESP32 实体屏，也可以开始使用 AI Monitor。
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-hardware"></a>
+
+## 制作一块属于自己的 AI 任务屏
+
+如果你希望进一步体验实体屏，只需要准备一块开发板、一根数据线，以及一个可选的 3D 打印外壳。
+
+<a name="aim-board"></a>
+
+### 硬件选型
+
+| 项目 | 规格 |
+|---|---|
+| 品牌 | 微雪电子 Waveshare |
+| 主控 | ESP32-S3 |
+| 屏幕 | 4.3 英寸标准电容触摸屏 |
+| 分辨率 | 800 × 480 |
+| Flash | 16 MB |
+| PSRAM | 8 MB |
+| 触摸控制器 | GT911 |
+| 通信方式 | USB 转 UART |
+| 供电方式 | USB Type-C |
+
+可以通过微雪官方商城或电子元器件经销商购买。
+
+> [!WARNING]
+> 请在购买和烧录前核对开发板版本、PCB 丝印、触摸功能、存储容量及接口布局。
+>
+> 当前固件和外壳按照项目使用的标准触摸版本设计。4.3B、4.3C 以及无触摸版本尚未验证，请勿直接混用固件。
+
+👉 [查看详细板型及引脚说明](firmware/BOARD.md)
+
+<a name="aim-cost"></a>
+
+### 制作成本
+
+如果你已经拥有一台 3D 打印机，制作一台完整的 AI Monitor，预计只需要 **200～225 元**。
+
+| 配件 | 平板式 R4 | 三棱柱 V1.1 |
+|---|---:|---:|
+| ESP32-S3 触摸屏开发板（含税） | ¥195.00 | ¥195.00 |
+| 拓竹 PLA Basic 用量 | 71.09 g | 103.60 g |
+| 打印耗材成本 | ¥8.58 | ¥12.50 |
+| 螺丝、铜螺母及脚垫 | 无需购买 | ¥5～15 |
+| **预计总成本** | **¥203.58** | **¥212.50～222.50** |
+
+<details>
+<summary><b>查看成本计算依据</b></summary>
+
+- 开发板采用项目实际使用版本的含税参考价格 195 元。
+- 耗材使用拓竹 Bambu PLA Basic。
+- 参考拓竹美国官网 1 kg 带盘装单卷售价 17.99 美元。
+- 按 2026 年 12 月 20 日中行折算价计算，约为 120.64 元/kg。
+- 打印重量采用对应整机工程的实际切片估算值。
+- 三棱柱如果先打印试配件，会产生额外耗材成本。
+- 不包含 USB 数据线、电脑、打印机、工具、电费、运费及打印失败损耗。
+- 使用第三方代打印服务时，请以实际报价为准。
+
+</details>
+
+<a name="aim-flash"></a>
+
+### 固件烧录与连接
+
+```text
+准备开发板
+    ↓
+检查出厂显示及触摸功能
+    ↓
+备份原有固件和数据
+    ↓
+编译并校验 AI Monitor 固件
+    ↓
+烧录 ESP32-S3
+    ↓
+连接 UART Type-C 接口
+    ↓
+启动 Windows 上位机
+    ↓
+连接正常
+```
+
+推荐先完成裸板测试，确认显示、触摸和通信均正常后，再装入外壳。
+
+1. 使用支持数据传输的 USB Type-C 线。
+2. 连接开发板上标有 **UART** 的接口。
+3. 启动 AI Monitor Windows 上位机。
+4. 等待设备自动识别和连接。
+5. 在小屏首页确认「连接正常」。
+6. 核对固件版本并测试触摸操作。
+
+首次烧录会改变开发板原有程序和分区内容，请提前准备可用的恢复备份。
+
+👉 [固件编译教程](docs/BUILD.md) · [烧录与恢复教程](firmware/FLASH.md)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-cases"></a>
+
+## 3D 打印外壳
+
+为了让开发板能够更自然地融入桌面，项目提供了两套不同设计思路的 3D 打印外壳。
+
+两款外壳均开放 STL、STEP 和 3MF 文件。
+
+你可以直接打印，也可以根据自己的桌面布局、配色和使用习惯重新设计。
+
+| 平板式 R4 | 三棱柱 V1.1 |
+|:---:|:---:|
+| ![平板式外壳](docs/images/tablet-r4.png) | ![三棱柱外壳](docs/images/triangular-v1.1.png) |
+| **轻薄 · 免螺丝 · 可拆卸支脚** | **一体式造型 · 内部支撑 · 螺丝固定** |
+| ✅ 已通过实物测试 | ⚠️ 尚未实物测试 |
+| [下载模型](hardware/enclosures/tablet-r4/) | [下载模型](hardware/enclosures/triangular-v1.1/) |
+
+### 01 · 平板式外壳 R4
+
+**当前推荐方案，已经过实际打印、装配和使用测试。**
+
+平板式的设计思路来自日常使用的平板电脑和桌面显示器。
+
+希望在保证屏幕正常安装的同时，尽可能缩小整体体积，降低打印成本，让没有复杂装配经验的用户也能完成制作。
+
+整个外壳由四个打印零件组成。
+
+- 前盖
+- 后壳
+- 左支脚
+- 右支脚
+
+前盖和后壳通过卡扣固定，无需螺丝和胶水。背部安装两只独立支脚后，屏幕与桌面保持 50° 的固定夹角。
+
+拆下支脚后，机身可以单独收纳。
+
+| 项目 | 参数 |
+|---|---|
+| 机身尺寸 | 118 × 80 × 22.8 mm，不含支脚 |
+| 屏幕倾角 | 固定 50° |
+| 打印零件 | 4 件 |
+| 打印支撑 | 无需 |
+| 额外五金 | 无需 |
+| 打印耗材 | 71.09 g |
+| 预计打印时间 | 3 小时 42 分 |
+| 实物测试 | ✅ 已通过 |
+
+**推荐给希望快速完成制作、喜欢简洁外观的用户。**
+
+[下载完整模型](hardware/enclosures/tablet-r4/) · [带外沿打印工程](hardware/enclosures/tablet-r4/Full.3mf) · [无外沿打印工程](hardware/enclosures/tablet-r4/Full-NoBrim.3mf)
+
+### 02 · 三棱柱外壳 V1.1
+
+**实验性设计，欢迎有兴趣的用户参与试打和验证。**
+
+三棱柱版本的设计思路来自一体式桌面设备。
+
+将屏幕支撑结构融入外壳内部，利用三角形侧面、内部加强筋和底部固定结构支撑屏幕，取消独立的外置支脚。
+
+整体由三个主要零件组成。
+
+- 前框
+- 内部支架
+- 后壳
+
+屏幕通过开发板原有的金属安装座固定到内部支架，随后从底部锁紧后壳。
+
+| 项目 | 参数 |
+|---|---|
+| 整机尺寸 | 116 × 96 × 75 mm |
+| 屏幕倾角 | 固定 50° |
+| 正式打印零件 | 3 件 |
+| 打印支撑 | 需要 |
+| 额外五金 | 需要 |
+| 打印耗材 | 103.60 g |
+| 预计打印时间 | 5 小时 36 分 |
+| 实物测试 | ⚠️ 尚未测试 |
+
+<details>
+<summary><b>查看三棱柱外壳所需五金配件</b></summary>
+
+| 配件 | 规格 | 数量 |
+|---|---|---:|
+| 内六角杯头螺丝 | M2.5 × 6 mm | 8 |
+| 通孔热熔铜螺母 | M2.5，长 4 mm，外径 4 mm | 4 |
+| 自粘防滑脚垫 | Ø10 × 0.5 mm | 4 |
+
+建议额外准备一颗铜螺母用于试熔。
+
+安装热熔铜螺母时，应将支架与电子元件分离操作，充分冷却后再进行装配。
+
+</details>
+
+> [!CAUTION]
+> 三棱柱版本目前仅完成数字模型检查、装配空间分析和切片验证。
+>
+> 尚未进行实际打印、拆撑、热熔、装配、稳定性及长期使用测试。建议先打印试配工程，确认尺寸和配合关系后再打印整机。
+
+[下载完整模型](hardware/enclosures/triangular-v1.1/) · [试配工程](hardware/enclosures/triangular-v1.1/Fit-Test.3mf) · [整机打印工程](hardware/enclosures/triangular-v1.1/Full.3mf)
+
+### 两种外壳怎么选？
+
+| 对比项目 | 平板式 R4 | 三棱柱 V1.1 |
+|---|---|---|
+| 设计重点 | 轻薄、简单、方便收纳 | 一体式桌面摆放 |
+| 安装方式 | 卡扣 | 螺丝固定 |
+| 支撑结构 | 可拆卸双脚 | 内部支架 |
+| 观察角度 | 固定 50° | 固定 50° |
+| 打印难度 | 较低 | 较高 |
+| 装配难度 | 较低 | 较高 |
+| 耗材成本 | 较低 | 较高 |
+| 实物验证 | 已完成 | 尚未完成 |
+| 推荐人群 | 首次制作、日常使用 | 喜欢 DIY、愿意参与测试 |
+
+如果是第一次制作，建议直接选择平板式 R4。
+
+### 推荐打印配置
+
+| 参数 | 推荐配置 |
+|---|---|
+| 打印机 | 拓竹 Bambu Lab A1 标准版 |
+| 喷嘴 | 0.4 mm |
+| 耗材 | Bambu PLA Basic |
+| 打印板 | 纹理 PEI 板 |
+| 模型比例 | 100% |
+| 主要层高 | 0.20 mm |
+
+提供的 3MF 工程已经设置好零件朝向及相关打印参数。
+
+使用 Bambu Studio 时，建议选择「打开为工程」，保留原始排版，并在打印前重新切片检查。
+
+使用其他品牌打印机的用户，可以选择对应格式自行处理。
+
+| 文件格式 | 用途 |
+|---|---|
+| `.3mf` | 使用已有打印工程和参数 |
+| `.stl` | 自行切片打印 |
+| `.step` | 使用 CAD 软件修改结构 |
+
+不同打印机、耗材收缩率和 USB 插头尺寸均可能影响实际装配效果。装配前请断电，避免强行挤压屏幕玻璃和排线。
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-daily"></a>
+
+## 日常使用
+
+### 精简模式与完整模式
+
+AI Monitor 提供两种运行模式。
+
+| 功能 | 精简模式 | 完整模式 |
+|---|:---:|:---:|
+| 实体屏连接 | ✅ | ✅ |
+| 本机任务监测 | ✅ 连接小屏后 | ✅ |
+| 后台运行 | ✅ | ✅ |
+| 自动重连 | ✅ | ✅ |
+| 隐私设置 | ✅ | ✅ |
+| 电脑端屏幕预览 | — | ✅ |
+| 模拟演示 | — | ✅ |
+| 详细诊断 | — | ✅ |
+| 高级显示设置 | — | ✅ |
+
+**搭配实体屏日常使用，推荐精简模式。**
+
+精简模式减少电脑端预览和诊断相关的资源占用，可以让程序长期驻留在系统托盘。
+
+需要调试设备、体验模拟场景或者查看详细诊断时，再进入完整模式。
+
+### 开机自启动
+
+如果你希望每天打开电脑后，小屏自动开始工作，可以在连接页面启用以下选项。
+
+- ☑ 启动时自动连接
+- ☑ 设备断开后自动重连
+- ☑ 开机自启动
+- ☑ 启动默认后台运行
+
+设置完成后，下次登录 Windows 时，AI Monitor 可以自动进入后台并尝试连接小屏。
+
+### 屏幕休眠
+
+支持根据自己的桌面使用习惯调整休眠策略。
+
+- 跟随电脑主屏休眠
+- 永不休眠
+- 定时休眠
+
+远离电脑前，建议确认小屏已经清除敏感内容或进入休眠状态。
+
+<details>
+<summary><b>⌨️ 查看常用快捷键与托盘操作</b></summary>
+
+| 操作 | 功能 |
+|---|---|
+| `F2` | 显示或隐藏控制面板 |
+| `F8` | 打开交叉比对与诊断功能 |
+| `F9` | 打开设备连接页面 |
+| `F10` | 返回精简模式 |
+| 单击托盘图标 | 唤回主程序 |
+| 再次启动程序 | 唤回已有窗口 |
+| 关闭主窗口 | 隐藏到系统托盘 |
+| 右键托盘 → 退出 | 结束程序并释放设备 |
+
+</details>
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-privacy"></a>
+
+## 数据与隐私
+
+AI Monitor 的核心监测功能在本机完成。
+
+不需要注册额外的 AI Monitor 账号，也不需要向 AI Monitor 提供 AI 服务商的 API Key。
+
+### AI Monitor 会读取什么？
+
+根据你启用的应用，程序可能读取以下本地信息。
+
+- AI 应用的运行进程及窗口状态。
+- 当前 Windows 用户可访问的本地工作记录。
+- 任务标题、执行步骤及完成事件。
+- 工具调用次数和 Token 消耗记录。
+- 等待输入、审批及异常状态。
+- 部分应用可访问的界面控件状态。
+
+### 数据会上传到哪里？
+
+当前版本没有内置云端上报或自动上传日志功能。
+
+```text
+本地 AI 应用
+      ↓
+本地工作记录
+      ↓
+Windows 上位机
+      ↓
+USB 串口
+      ↓
+ESP32 实体屏
+```
+
+各个 AI 应用自身的联网、登录和数据处理行为，仍由对应的软件及服务商决定。
+
+### 在办公室使用
+
+如果你不希望旁边的人看到任务内容，可以通过以下路径限制显示信息。
+
+**监测设置 → 隐私显示 → 仅状态 → 保存**
+
+你也可以直接关闭某个应用的监测开关，停止读取该应用的工作记录。
+
+> [!NOTE]
+> 默认配置会开启五款应用的监测并完整显示可用信息。
+>
+> 「仅状态」用于限制显示内容。USB 串口通信采用明文传输，请仅连接自己信任的设备。提交问题前，请勿公开包含私人任务、密钥或个人信息的日志和截图。
+
+[查看完整隐私说明](PRIVACY.md)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-how"></a>
+
+## 工作原理
+
+AI Monitor 采用 Windows 上位机与 ESP32 显示终端配合的架构。
+
+Windows 负责应用识别、状态判断和数据整理，ESP32 负责界面显示及触摸交互。
+
+```mermaid
+flowchart TD
+    A[本地 AI 应用] --> B[应用识别与记录读取]
+    B --> C[任务状态分析]
+    C --> D[多会话管理]
+    D --> E[隐私与显示设置]
+
+    E --> F[Windows 桌面预览]
+    E --> G[USB 串口通信]
+
+    G --> H[ESP32-S3]
+    H --> I[LVGL 触摸界面]
+    I --> J[触摸操作]
+    J --> G
+    G --> K[Windows 窗口切换]
+```
+
+### 技术栈
+
+| 模块 | 技术方案 |
+|---|---|
+| Windows 上位机 | Rust |
+| Windows 界面 | 原生 Win32 |
+| 应用监测 | 本地工作记录、进程与窗口识别 |
+| 嵌入式主控 | ESP32-S3 |
+| 固件开发 | C / ESP-IDF 5.5.2 |
+| 图形界面 | LVGL 9.2.2 |
+| 通信协议 | USB UART v2 |
+| 串口速率 | 921600 baud |
+| 数据格式 | JSON |
+| 外壳制造 | FDM 3D 打印 |
+
+### 当前版本
+
+| 模块 | 版本 |
+|---|---|
+| Windows 上位机 | V5.1.2 |
+| ESP32 固件 | V5.1.10 |
+| USB 通信协议 | v2 |
+| 平板式外壳 | R4 |
+| 三棱柱外壳 | V1.1 |
+
+上位机、固件和外壳独立维护版本号，具体兼容性请参考对应版本的文档及构建说明。
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-structure"></a>
+
+## 项目结构
+
+```text
+AI-Monitor/
+│
+├── rust-host/                 Windows 上位机
+│   ├── src/
+│   │   ├── sources/           AI 应用监测与数据解析
+│   │   ├── gui/               Windows 原生界面
+│   │   ├── usb/               USB 通信
+│   │   ├── monitor.rs         监测调度
+│   │   ├── lifecycle.rs       任务生命周期
+│   │   └── dashboard.rs       任务展示与交互
+│   ├── tests/                 自动化测试
+│   └── tools/                 构建和打包工具
+│
+├── firmware/                  ESP32-S3 固件
+│   ├── main/                  屏幕、触摸及通信逻辑
+│   ├── tools/                 固件构建与验证工具
+│   ├── BOARD.md               开发板说明
+│   └── FLASH.md               烧录与恢复教程
+│
+├── hardware/                  硬件设计
+│   └── enclosures/
+│       ├── tablet-r4/         平板式外壳
+│       ├── triangular-v1.1/   三棱柱外壳
+│       └── LICENSE            外壳 MIT 协议
+│
+├── assets/                    应用图标资源
+├── outputs/                   项目图标资源
+├── docs/                      项目文档与示意图
+│
+├── README.md                  中文说明（默认首页）
+├── README.en.md               英文说明
+├── README.zh-CN.md            中文说明（兼容原链接）
+├── LICENSE                    软件开源协议
+├── COPYRIGHT.md               著作权及授权说明
+├── PRIVACY.md                 隐私说明
+├── DISCLAIMER.md              使用声明
+├── AI_DISCLOSURE.md           AI 辅助创作声明
+└── THIRD_PARTY_NOTICES.md     第三方资源声明
+```
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-faq"></a>
+
+## 常见问题
+
+<details>
+<summary><b>必须购买 ESP32 开发板才能使用吗？</b></summary>
+
+不需要。
+
+电脑端完整模式可以独立运行，支持本机任务监测和模拟演示。实体屏属于可选的显示设备。
+
+</details>
+
+<details>
+<summary><b>需要购买 AI API 或额外消耗 Token 吗？</b></summary>
+
+AI Monitor 自身的本地监测功能无需调用大语言模型 API，也无需额外消耗模型 Token。
+
+原 AI 应用执行任务时产生的费用，仍由对应服务商收取。
+
+</details>
+
+<details>
+<summary><b>支持 macOS 和 Linux 吗？</b></summary>
+
+当前上位机使用 Windows 原生接口，仅提供 Windows x64 版本。
+
+移植到其他系统需要重新实现对应的进程识别、窗口管理及部分应用数据读取逻辑。
+
+</details>
+
+<details>
+<summary><b>为什么没有检测到 AI 正在执行的任务？</b></summary>
+
+请依次检查以下项目。
+
+1. 对应的 AI 应用是否已经启动。
+2. 是否开启了该应用的监测开关。
+3. 当前是否处于「本机监测」模式。
+4. 当前任务是否产生了可读取的本地工作记录。
+5. AI 应用近期是否升级并改变了记录格式。
+
+可以进入完整模式，按 `F8` 查看诊断信息。
+
+</details>
+
+<details>
+<summary><b>为什么豆包普通聊天没有显示？</b></summary>
+
+当前版本主要监测豆包桌面端的工作任务，普通聊天不计入工作状态。
+
+当执行中的工作长时间没有出现新的进度记录时，程序会显示「未更新进度」，避免持续显示无法确认的执行状态。
+
+</details>
+
+<details>
+<summary><b>可以在实体屏上直接批准 AI 请求吗？</b></summary>
+
+当前真实任务仅支持状态提醒、查看和尝试切换原应用窗口。
+
+真实审批和输入需要在原软件中完成。模拟演示中的审批按钮只对模拟数据生效。
+
+</details>
+
+<details>
+<summary><b>为什么 USB 已经连接，小屏仍然没有显示任务？</b></summary>
+
+请检查以下项目。
+
+- USB 线是否支持数据传输。
+- 是否连接了标有 UART 的 Type-C 接口。
+- Windows 是否正确识别串口设备。
+- 串口是否被其他程序占用。
+- 上位机和固件版本是否匹配。
+- 上位机是否显示「连接正常」。
+
+开发板通电亮屏并不代表已经建立通信。
+
+</details>
+
+<details>
+<summary><b>可以使用其他尺寸的 ESP32 屏幕吗？</b></summary>
+
+理论上可以通过修改源码进行适配。
+
+需要根据实际硬件调整显示驱动、触摸驱动、引脚映射、分辨率、界面布局及外壳结构。
+
+当前公开固件仅针对项目使用的开发板进行适配。
+
+</details>
+
+<details>
+<summary><b>关闭程序窗口后还会继续运行吗？</b></summary>
+
+会。
+
+关闭主窗口或最小化时，程序会隐藏到 Windows 系统托盘并继续运行。
+
+需要完全关闭时，右键单击托盘中的 AI Monitor 图标并选择「退出」。
+
+</details>
+
+<details>
+<summary><b>为什么有些任务看不到 Token、模型或进度？</b></summary>
+
+不同 AI 应用提供的本地记录存在差异。
+
+AI Monitor 只展示能够从当前记录中获取的信息。没有可靠数据时，对应字段会被隐藏。
+
+</details>
+
+<details>
+<summary><b>可以自行制作并销售成品吗？</b></summary>
+
+可以在遵守相应许可协议及第三方权利要求的前提下进行商业使用。
+
+Windows 上位机和 ESP32 固件采用 GPL-3.0-only 协议。分发软件或预装软件的设备时，需要履行对应的开源许可义务。
+
+3D 打印外壳设计单独采用 MIT 协议。
+
+请同时阅读项目的著作权说明和第三方资源声明。
+
+</details>
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-contribute"></a>
+
+## 参与开发
+
+欢迎对 AI Monitor 感兴趣的开发者、硬件爱好者和 3D 打印玩家参与项目。
+
+即使你不会编程，也可以通过实物测试、使用反馈及提供改进建议帮助项目完善。
+
+### 欢迎参与的方向
+
+| 方向 | 可以参与的内容 |
+|---|---|
+| AI 应用适配 | 接入更多 AI 编程助手及桌面应用 |
+| 状态识别 | 改进任务开始、结束、中断和等待状态判断 |
+| Windows 上位机 | 优化资源占用、兼容性和使用体验 |
+| ESP32 固件 | 优化显示效果、触摸交互及通信稳定性 |
+| 硬件适配 | 适配更多尺寸和型号的显示设备 |
+| 外壳设计 | 新的结构方案、打印测试和装配改进 |
+| 文档 | 使用教程、翻译和常见问题补充 |
+
+### 开发文档
+
+- [从源码构建与验证](docs/BUILD.md)
+- [拓展新的 AI 应用](docs/ADAPTERS.md)
+- [USB 通信协议](docs/PROTOCOL.md)
+- [ESP32 开发板与引脚说明](firmware/BOARD.md)
+- [固件烧录与恢复](firmware/FLASH.md)
+
+### 提交问题
+
+如果你发现了 Bug，或者希望增加某个功能，欢迎通过 [GitHub Issues](https://github.com/mmer1435/AI-Monitor/issues) 提交反馈。
+
+建议附带以下信息。
+
+```text
+问题类型：
+
+Windows 系统版本：
+
+AI Monitor 上位机版本：
+
+ESP32 固件版本（如有）：
+
+涉及的 AI 软件及版本：
+
+复现步骤：
+
+预期结果：
+
+实际结果：
+
+补充说明：
+```
+
+涉及任务记录、截图及日志时，请提前删除个人信息、敏感内容和访问凭据。
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-disclosure"></a>
+
+## 关于 AI 辅助开发
+
+AI Monitor 在开发过程中使用了生成式人工智能辅助工具，涉及软件开发、固件设计、外壳建模、图形资源及文档编写等工作。
+
+这是一个围绕 AI 使用体验而设计的项目，也是一项借助 AI 完成软硬件开发的实践。
+
+项目中的部分图形和设计元素由 AI 辅助生成，可能与其他独立创作的内容存在相似之处，不保证绝对唯一。
+
+[查看 AI 辅助创作声明](AI_DISCLOSURE.md)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-license"></a>
+
+## 开源协议与版权声明
+
+Copyright © 2026 [mmer1435](https://github.com/mmer1435) and contributors.
+
+本项目根据不同组成部分采用不同的开源许可协议。
+
+| 项目组成 | 授权协议 |
+|---|---|
+| Windows 上位机 | [GPL-3.0-only](LICENSE) |
+| ESP32 固件 | [GPL-3.0-only](LICENSE) |
+| 项目自有构建工具及文档 | [GPL-3.0-only](LICENSE) |
+| 3D 打印外壳设计 | [MIT License](hardware/enclosures/LICENSE) |
+| 第三方组件、字体及应用图标 | 遵循各自的许可及权利要求 |
+
+### 第三方应用与商标声明
+
+本项目为独立开发的开源工具，与 OpenAI、DeepSeek、字节跳动、月之暗面、腾讯、微雪电子及拓竹等相关公司不存在官方隶属、合作或背书关系。
+
+项目中出现的第三方应用名称、图标及商标仅用于应用识别、兼容性说明和功能展示，相关权利归各自权利人所有。
+
+本项目无意侵犯任何第三方的合法权益，也不鼓励任何形式的侵权行为。
+
+项目开源协议不授予第三方商标及相关素材的使用许可。如涉及权利问题，请通过 GitHub Issues 联系项目维护者。
+
+### 使用声明
+
+本项目按现状提供，在法律允许的范围内不提供任何形式的担保。
+
+AI 应用版本变化、本地记录缺失、通信中断及硬件差异均可能导致显示状态与实际情况存在偏差。
+
+涉及重要任务、文件修改、权限审批及其他可能产生实际影响的操作时，请以原应用中的信息为准。
+
+[著作权说明](COPYRIGHT.md) · [第三方资源声明](THIRD_PARTY_NOTICES.md) · [免责声明](DISCLAIMER.md) · [隐私说明](PRIVACY.md)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<a name="aim-support"></a>
+
+## 支持这个项目
+
+如果 AI Monitor 让你的 AI 工作流程变得更加轻松，欢迎给这个项目点一个 **Star ⭐**。
+
+你也可以通过以下方式参与项目。
+
+- 分享你的桌面搭配和实体屏制作成果。
+- 提交使用过程中遇到的问题。
+- 分享自己设计的外壳。
+- 帮助适配更多 AI 应用。
+- 为项目贡献代码和文档。
+
+每一条有价值的反馈，都能帮助 AI Monitor 变得更好。
+
+### Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=mmer1435/AI-Monitor&type=Date)](https://star-history.com/#mmer1435/AI-Monitor&Date)
+
+<div align="right">
+
+[⬆️ 返回顶部](#aim-top) · [🧭 返回导航](#aim-nav)
+
+</div>
+
+---
+
+<div align="center">
+
+### AI Monitor
+
+**让 AI 专注工作，让你专注生活。**
+
+[项目主页](https://github.com/mmer1435/AI-Monitor) · [提交反馈](https://github.com/mmer1435/AI-Monitor/issues) · [开发文档](docs/BUILD.md) · [外壳模型](hardware/enclosures/)
+
+Made with ❤️ by [mmer1435](https://github.com/mmer1435)
+
+</div>
