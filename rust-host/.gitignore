@@ -1,0 +1,5 @@
+/target/
+/config/
+/logs/
+/stage/
+*.tmp

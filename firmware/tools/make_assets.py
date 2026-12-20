@@ -1,0 +1,181 @@
+"""Generate the flash-resident LVGL 9.2 asset bundle. Requires Pillow 13."""
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+import struct
+from urllib.request import urlopen
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+def logo(index, size):
+    """Read only versioned icons. Never search installed applications."""
+    filename = "codex-light.ico" if index == 0 else f"{index}.png"
+    with Image.open(ROOT / "assets" / "icons" / filename) as src:
+        image = src.convert("RGBA")
+    if index == 0:
+        side = size * 4
+        tile = Image.new("RGBA", (side, side))
+        ImageDraw.Draw(tile).rounded_rectangle((0, 0, side-1, side-1),
+                                               round(side * 0.235), fill="#F7F9FD")
+        mark = image.resize((size * 3, size * 3), Image.Resampling.LANCZOS)
+        tile.alpha_composite(mark, (size // 2, size // 2))
+        return tile.resize((size, size), Image.Resampling.LANCZOS)
+    icon = image.crop(image.getbbox())
+    return icon.resize(tuple(max(1, round(x * size / max(icon.size))) for x in icon.size),
+                       Image.Resampling.LANCZOS)
+
+
+SOURCE = 'https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/'
+OUTPUT = ROOT / 'firmware/main/assets'
+SIZES = [36, 44, 52, 64, 80, 112]
+EXTRA = '·×—…→←“”‘’【】《》、，。！？：（）；￥％℃「」□'
+NAMES = '豆包工作'
+
+
+def fetch(filename, digest):
+    with urlopen(SOURCE + filename, timeout=60) as response:
+        raw = response.read()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError(f'Unexpected SHA-256 for {filename}')
+    return raw
+
+
+def chinese():
+    chars = set()
+    for hi in range(0xb0, 0xf8):
+        for lo in range(0xa1, 0xff):
+            chars.update(bytes((hi, lo)).decode('gb2312', errors='ignore'))
+    assert len(chars) == 6763
+    return chars
+
+
+def build_font(blob, font, name, points, bpp, height, baseline, fallback='NULL'):
+    # LVGL's compact format packs bitmap_index and advance width in one LE word.
+    def append(block):
+        blob.extend(bytes((-len(blob)) % 4))
+        offset = len(blob)
+        blob.extend(block)
+        return offset
+
+    glyphs = bytearray(8)  # glyph 0 is reserved
+    bitmap = bytearray()
+    chars = sorted(map(ord, points))
+    assert 0 < chars[-1] - chars[0] < 65535
+    mapping = append(struct.pack('<' + str(len(chars)) + 'H', *(n - chars[0] for n in chars)))
+    for cp in chars:
+        ch = chr(cp)
+        mask, (x, top) = font.getmask2(ch, mode='L', anchor='ls')
+        area = mask.getbbox()
+        if not area and ch != ' ':
+            raise ValueError(f'blank glyph U+{cp:04X}')
+        if area:
+            x += area[0]
+            top += area[1]
+            mask = mask.crop(area)
+        w, h = mask.size
+        off_y = -top - h
+        advance = round(font.getlength(ch) * 16)
+        if not (len(bitmap) < 1 << 20 and 0 < advance < 1 << 12):
+            raise ValueError('glyph outside compact LVGL limits')
+        glyphs.extend(struct.pack('<IBBbb', len(bitmap) | advance << 20, w, h, x, off_y))
+        # A2/A4: MSB first. Glyphs (but not individual rows) start at a byte boundary.
+        byte = shift = 0
+        # At 20 px the hinting adds a third solid row below the baseline bar of 在.
+        # Leave the left stem, all advances and the 16 px font unchanged.
+        for pos,pixel in enumerate(mask):
+            if name=='body' and ch=='在' and (w,h)==(19,19) and pos//w==18 and pos%w>=7:
+                pixel=0
+            byte = (byte << bpp) | ((pixel * ((1 << bpp) - 1) + 127) // 255)
+            shift += bpp
+            if shift == 8:
+                bitmap.append(byte)
+                byte = shift = 0
+        if shift:
+            bitmap.append(byte << (8 - shift))
+
+    metrics = append(glyphs)
+    bits = append(bitmap)
+    print(name, len(chars), 'glyphs', len(bitmap), 'bitmap bytes')
+    return f'''static const lv_font_fmt_txt_cmap_t {name}_map = {{
+    .range_start = {chars[0]}, .range_length = {chars[-1] - chars[0] + 1}, .glyph_id_start = 1,
+    .unicode_list = (const uint16_t *)(assets + {mapping}), .list_length = {len(chars)},
+    .type = LV_FONT_FMT_TXT_CMAP_SPARSE_TINY
+}};
+static const lv_font_fmt_txt_dsc_t {name}_data = {{
+    .glyph_bitmap = assets + {bits},
+    .glyph_dsc = (const lv_font_fmt_txt_glyph_dsc_t *)(assets + {metrics}),
+    .cmaps = &{name}_map, .cmap_num = 1, .bpp = {bpp}, .bitmap_format = LV_FONT_FMT_TXT_PLAIN
+}};
+static const lv_font_t {name} = {{
+    .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,
+    .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,
+    .line_height = {height}, .base_line = {baseline}, .dsc = &{name}_data,
+    .fallback = {fallback}
+}};
+'''
+
+
+def build():
+    ttf = fetch('NotoSansSC%5Bwght%5D.ttf', 'a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da')
+    license_text = fetch('OFL.txt', '1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9')
+    blob = bytearray()
+    header = '''/* Generated by firmware/tools/make_assets.py for LVGL 9.2.
+ * Noto Sans SC bitmap subset, see OFL.txt. All offsets in monitor.bin.
+ */
+#pragma once
+#include "lvgl.h"
+
+_Static_assert(sizeof(lv_font_fmt_txt_glyph_dsc_t) == 8 && !LV_BIG_ENDIAN_SYSTEM,
+               "Use LVGL compact fonts on little-endian targets");
+extern const uint8_t assets[] __asm__("_binary_monitor_bin_start");
+
+'''
+    ascii_chars = set(map(chr, range(32, 127)))
+    full = ascii_chars | chinese() | set(EXTRA)
+    for name, size, weight, points, bpp, line, base, fallback in (
+        ('body', 20, 480, full, 2, 26, 6, 'NULL'),
+        ('small', 16, 500, full, 2, 22, 5, 'NULL'),
+        ('heading', 24, 650, ascii_chars | set(NAMES), 4, 32, 7, '&body'),
+        ('digits', 60, 580, set('0123456789: APMapm'), 4, 78, 16, '&body'),
+    ):
+        font = ImageFont.truetype(BytesIO(ttf), size)
+        font.set_variation_by_axes([weight])
+        header += build_font(blob, font, name, points, bpp, line, base, fallback)
+    header += '''
+#define APP_ICON(S, OFFSET) { .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, \\
+    .w = (S), .h = (S), .stride = (S) * 4 }, .data_size = (S) * (S) * 4, .data = assets + (OFFSET) }
+static const lv_image_dsc_t icons[6][5] = {
+'''
+    for size in SIZES:
+        blob.extend(bytes((-len(blob)) % 4))
+        header += '    {\n'
+        for app in range(5):
+            mark = logo(app, size)
+            image = Image.new('RGBA', (size, size))
+            image.alpha_composite(mark, ((size - mark.width)//2, (size - mark.height)//2))
+            header += f'        APP_ICON({size}, {len(blob)}),\n'
+            blob.extend(image.tobytes('raw', 'BGRA'))
+        header += '    },\n'
+    header += '};\n#undef APP_ICON\n'
+    print('total', len(blob), 'bytes', sha256(blob).hexdigest())
+    if len(blob) > 4 * 1024 * 1024:
+        raise ValueError('asset budget')
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    files = {'monitor.h': header.encode(), 'monitor.bin': blob, 'OFL.txt': license_text}
+    # Refuse to overwrite an existing bundle with different data.
+    for name, data in files.items():
+        path = OUTPUT/name
+        if path.exists() and path.read_bytes() != data:
+            raise FileExistsError(f'Back up and remove {path} before regenerating')
+    for name, data in files.items():
+        path = OUTPUT/name
+        if not path.exists():
+            with path.open('xb') as f:
+                f.write(data)
+        if path.read_bytes() != data:
+            raise OSError(f'readback failed: {path}')
+
+
+if __name__ == '__main__':
+    build()
