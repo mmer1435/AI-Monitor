@@ -512,6 +512,8 @@ GitHub 中的 **Code → Download ZIP** 下载的是项目源码，使用前需�
 
 ## 3D 打印外壳
 
+[在 MakerWorld 查看外壳和打印配置](https://makerworld.com.cn/zh/models/3514184) · [从 GitHub 下载源文件（STL、STEP、3MF）](https://github.com/mmer1435/AI-Monitor/tree/main/hardware/enclosures/)
+
 为了让开发板能够更自然地融入桌面，项目提供了两套不同设计思路的 3D 打印外壳。
 
 两款外壳均开放 STL、STEP 和 3MF 文件。

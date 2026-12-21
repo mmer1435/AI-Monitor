@@ -57,6 +57,8 @@ The filament estimate uses the Bambu Lab US store price of USD 17.99 for a singl
 
 ## 3D-Printed Enclosures
 
+[View the enclosures and print profile on MakerWorld](https://makerworld.com.cn/zh/models/3514184) · [Download source files from GitHub (STL, STEP, 3MF)](https://github.com/mmer1435/AI-Monitor/tree/main/hardware/enclosures/)
+
 Two fixed-angle enclosure designs are available under the [MIT License](hardware/enclosures/LICENSE). You may print, modify and redistribute the designs.
 
 ### Option 1 — Tablet Enclosure R4
