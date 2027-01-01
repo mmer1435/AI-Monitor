@@ -12,7 +12,7 @@
 
 [🖥️ 下载 Windows 客户端](https://github.com/mmer1435/AI-Monitor/releases/download/v5.2.0/AI.Monitor.V5.2.0.Windows.x64.zip) · [⚡ 下载 ESP32 固件](https://github.com/mmer1435/AI-Monitor/releases/download/v5.2.0/AI.Monitor.ESP32-S3.V5.2.0.zip) · [📦 MakerWorld 下载打印](https://makerworld.com.cn/zh/models/3514184)
 
-[Windows 使用步骤](https://github.com/mmer1435/AI-Monitor#aim-start) · [微雪网页烧录说明](https://github.com/mmer1435/AI-Monitor#aim-flash) · [R4 外壳文件](https://github.com/mmer1435/AI-Monitor/tree/main/hardware/enclosures/tablet-r4/) · [产品图集](https://github.com/mmer1435/AI-Monitor/blob/main/docs/GALLERY.md)
+[🤖 AI 一键部署](#aim-ai-setup) · [Windows 使用步骤](https://github.com/mmer1435/AI-Monitor#aim-start) · [微雪网页烧录说明](https://github.com/mmer1435/AI-Monitor#aim-flash) · [R4 外壳文件](https://github.com/mmer1435/AI-Monitor/tree/main/hardware/enclosures/tablet-r4/) · [产品图集](https://github.com/mmer1435/AI-Monitor/blob/main/docs/GALLERY.md)
 
 V5.2.0 已通过原版 4.3 英寸触摸屏的 USB 通信测试。微雪项目待审核，网页烧录在串口握手阶段未通过，请优先下载固件包。产品图为 R4 外壳渲染图，界面使用模拟数据。
 
@@ -342,48 +342,30 @@ Windows 程序内置了与实体屏相对应的预览界面。
 
 <a name="aim-ai-setup"></a>
 
-### 让 AI 帮你安装
+### 🤖 AI 一键部署
 
-复制以下内容，发送给具备本地文件操作及终端执行能力的 AI 编程助手。
+把下面这段话发给能操作电脑和终端的 AI 助手。只有电脑也能用，已有小屏会先尝试连接，烧录前会单独征求你的确认。
 
 ```text
-请帮我在当前 Windows 电脑上部署 AI Monitor。
+请帮我在 Windows 上部署 AI Monitor V5.2.0，并按需连接或烧录小屏。
 
-项目地址
-https://github.com/mmer1435/AI-Monitor
+从官方发布页获取文件，核对下载包的 SHA-256 与页面一致。
+https://github.com/mmer1435/AI-Monitor/releases/tag/v5.2.0
 
-请先阅读项目中的以下文件
-- README.md
-- docs/BUILD.md
-- PRIVACY.md
-- docs/PROTOCOL.md
+一、安装电脑端
+先检查现有安装和配置，能用就直接验证。否则将 Windows x64 便携包完整解压到独立目录，保留原程序和配置。若便携包不可用，再按同版本 docs/BUILD.md 从源码构建。安装依赖或修改系统设置前先问我。
+运行 AI Monitor.exe 的 --check-lite 和 --self-test 两项自检，分别验证模拟演示和本机监测。不要上传聊天记录、配置、密钥或日志，不要替我批准真实请求。
 
-我的需求是使用 AI Monitor 监测电脑上正在运行的 AI 助手，
-并在后续根据需要连接 ESP32 实体屏。
+二、连接小屏
+没有小屏就跳过硬件步骤。有小屏先通过 UART 数据口连接，核对设备、端口和固件版本。能正常使用就保留当前固件。连接失败先排查数据线、端口占用和下载模式，不要直接刷机。
 
-请按以下步骤操作
+三、仅在我需要烧录时执行
+只适用于微雪 ESP32-S3-Touch-LCD-4.3 原版触摸屏，SKU 25948，16 MB Flash、8 MB PSRAM。型号不明、4.3B、4.3C 或无触摸版请停止。
+下载 ESP32-S3 固件包，按 manifest.json 校验镜像。退出占用串口的程序，用乐鑫 esptool 确认芯片和容量。发现安全启动或 Flash 加密时停止。先备份并校验原固件和数据，说明端口、文件、地址、覆盖范围和恢复方法，等我明确同意后再写。
+首次安装用 aim-5.2.0-full.bin 写入 0x0。已有 V5.1 的设备仅在分区兼容、活动槽确认为 ota_0 时，用 aim-5.2.0-app.bin 写入 0x20000。条件不符就停止，不要自动整片擦除。
+写完校验、复位，确认小屏报告 5.2.0，再验证客户端连接。
 
-1. 检查我的电脑系统、运行环境和已安装的相关工具。
-2. 从项目官方仓库获取最新版源码。
-3. 如果存在可信的官方 Windows 便携包，优先核对版本和校验值。
-4. 否则按照官方构建文档配置 Rust GNU 和 MinGW 工具链。
-5. 编译并打包完整的 Windows 程序，保留必要资源文件。
-6. 运行 --check-lite 和 --self-test 自检。
-7. 启动完整模式，先通过模拟演示验证界面。
-8. 切换到本机监测，检查已安装的 AI 应用能否正常识别。
-9. 告诉我程序位置、启动方法、后台运行及退出方法。
-
-注意事项
-
-- 安装依赖、修改系统配置前先征得我的同意。
-- 不要上传我的聊天记录、个人配置、密钥或原始日志。
-- 不要自动批准任何真实 AI 请求。
-- 没有实体屏时跳过硬件相关操作。
-- 未经单独确认，不要刷写 ESP32 固件。
-- 不要覆盖已有的程序、配置和固件备份。
-
-完成后请用简单易懂的中文告诉我哪些功能已经验证通过，
-哪些还需要我手动操作。
+最后用中文告诉我安装位置、启动和退出方法、实际通过的测试，以及还需我操作的事项。
 ```
 
 <a name="aim-manual"></a>
