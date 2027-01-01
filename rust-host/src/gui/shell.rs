@@ -116,7 +116,7 @@ fn connection(a: &Host, p: &mut Canvas, ox: i32, oy: i32) {
     } else if !a.tray {
         "托盘暂不可用，正在重试。关闭窗口后继续监测，双击程序可唤回。"
     } else {
-        "请使用标有 UART 的 Type-C 接口，波特率 921600。"
+        "用数据线连接 UART 口，先关闭网页烧录窗口。无设备可进完整模式体验。"
     };
     p.text(
         x,

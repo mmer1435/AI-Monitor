@@ -271,6 +271,16 @@ fn atomic(path: &Path, bytes: &[u8], create: bool) -> io::Result<()> {
 pub struct Store {
     pub root: PathBuf,
 }
+impl Settings {
+    /// Explicit defaults for a new portable installation or a user reset.
+    pub fn first_run() -> Self {
+        Self {
+            privacy: PRIVACY[2].into(),
+            ..Self::default()
+        }
+    }
+}
+
 impl Store {
     pub fn file(&self) -> PathBuf {
         self.root.join("config/settings.json")
@@ -281,7 +291,7 @@ impl Store {
             && matches!(file.try_exists(), Ok(false))
             && !file.with_file_name("previous.json").exists()
         {
-            return (Settings::default(), false);
+            return (Settings::first_run(), false);
         }
         Settings::decode(&limited_read(&file, 262144).unwrap_or_default())
     }
@@ -316,6 +326,9 @@ mod tests {
     use super::*;
     #[test]
     fn prefs_roundtrip() {
+        let fresh = Settings::first_run();
+        assert!(!fresh.background && fresh.auto_connect && fresh.reconnect);
+        assert!(fresh.privacy == "仅状态");
         let s = Settings::default();
         assert_eq!(
             Settings::decode(&serde_json::to_vec(&s).unwrap()),

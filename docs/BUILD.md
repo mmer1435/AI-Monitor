@@ -53,7 +53,7 @@ if ($LASTEXITCODE) { throw 'Firmware build failed' }
 $env:AIM_STAGE = (Get-Location).Path
 Push-Location build
 try {
-    python -m esptool --chip esp32s3 merge_bin -o aim-5.1.10-full.bin '@flash_args'
+    python -m esptool --chip esp32s3 merge_bin -o aim-5.2.0-full.bin '@flash_args'
     if ($LASTEXITCODE) { throw 'Image merge failed' }
 } finally { Pop-Location }
 python -B -X utf8 tools/package.py --verify
@@ -72,8 +72,8 @@ $env:AIM_LVGL = (Resolve-Path firmware/managed_components/lvgl__lvgl).Path
 python -B -X utf8 firmware/tools/host_check.py
 ```
 
-For a staged build use the LVGL directory under that stage instead. The UI and UART tests use the actual C implementation and synthetic input. No board is accessed. The optional `--ui` or `--wire` switches select one test.
+For a staged build use the LVGL directory under that stage instead. The UI and UART tests use the actual C implementation and synthetic input. Install Pillow in the test environment for the optional `--preview` export and set `AIM_PREVIEW_DIR` to an empty folder. No board is accessed. The optional `--ui` or `--wire` switches select one test.
 
 ### Regenerating assets
 
-Optional. With Pillow 13, run `python -B firmware/tools/make_assets.py` in an isolated checkout. The generator fetches a checksum-pinned Noto Sans SC font and OFL text and reads the six local icon resources. It refuses to overwrite differing assets. For new resources, work in a disposable copy without the old generated monitor.h and monitor.bin, then review both together. The embedded file is a font and icon bundle, not an executable firmware image.
+Optional. In a clean, disposable copy, generate the five geometric marks and the compatibility ICO using `python -B firmware/tools/channel_marks.py`. This rewrites six icon files. With Pillow 13, run `python -B firmware/tools/make_assets.py` in an isolated checkout. The generator fetches a checksum-pinned Noto Sans SC font and OFL text and reads the six local icon resources. It refuses to overwrite differing assets. For new resources, work in a disposable copy without the old generated monitor.h and monitor.bin, then review both together. The embedded file is a font and icon bundle, not an executable firmware image.

@@ -386,7 +386,7 @@ impl View {
                     }
                     3 => {
                         if r.detail.as_ref().is_some_and(|(k, _)| *k == key)
-                            && matches!(firmware, "5.1.9" | "5.1.10")
+                            && matches!(firmware, "5.1.9" | "5.1.10" | "5.2.0")
                         {
                             d.leave_review(&key, r.opened, now)
                         }

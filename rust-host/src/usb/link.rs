@@ -273,7 +273,10 @@ fn run(shared: SharedRef, start: Instant, explicit: String) {
             let (state, reason) = match result {
                 Ok(text) => (State::Searching, text),
                 Err(e) if e.kind() == io::ErrorKind::TimedOut => (State::Searching, "设备响应超时"),
-                Err(_) => (State::Error, "串口不可用或连接中断"),
+                Err(_) => (
+                    State::Error,
+                    "串口不可用或已断开，请关闭烧录工具并检查 UART 数据线",
+                ),
             };
             if !s.reconnect && s.status.session > 0 {
                 s.reset(State::Stopped, "设备已断开，自动重连已关闭");

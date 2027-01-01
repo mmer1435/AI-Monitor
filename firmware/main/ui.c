@@ -17,7 +17,7 @@ typedef enum { HOME, DETAIL, QUEUE, REQUEST, SETTINGS, DIAGNOSTICS, EXITED } pag
 typedef enum {
     NONE, TO_HOME, TO_QUEUE, TO_SETTINGS, TO_DIAGNOSTICS,
     OPEN_APP, NEXT_APP, OPEN_REQUEST, NEXT_QUEUE, NEXT_REQUEST,
-    FOCUS_APP, FOCUS_REQUEST, ALLOW, DENY, CHOOSE, PULSE, PRIVACY, SLEEP, WAKE
+    FOCUS_APP, FOCUS_REQUEST, ALLOW, DENY, CHOOSE, PULSE, PRIVACY, SLEEP, WAKE, TRY_DEMO, GUIDE, NEXT_SCENE, LEAVE_DEMO
 } action_t;
 typedef struct { action_t action; int value; } tap_t;
 static const char *const names[] = {"Codex", "DSH", "豆包", "Kimi Code", "WorkBuddy"};
@@ -62,6 +62,52 @@ static const char *const results[] = {"", "已切换到应用窗口", "应用已
 static uint32_t result_at;
 static bool result_live, turning;
 static uint32_t pin_at, turn_at;
+
+/* Offline preview owns no serial target. A received frame always preempts it. */
+static bool preview, guide, saved_hidden;
+static uint32_t preview_at;
+static int scene;
+static const wire_app_t samples[5] = {
+    {.id=0,.title="实现触摸屏的多任务界面",.status="执行中",.elapsed="02:18",
+     .stats=true,.tools="16 次",.tokens="8,640",.model="示例模型",.step=3,.done=2,.total=4,
+     .detail="steps\n+读取屏幕参数\n+生成卡片布局\n*调整触摸反馈\n-检查界面显示"},
+    {.id=1,.title="分析电路板的电源设计",.status="思考中",.elapsed="01:42",.step=2,.done=1,.total=5},
+    {.id=3,.title="导出桌面工具的测试报告",.status="待确认",.elapsed="00:36",.permit="sample",
+     .wait="00:12",.detail="是否将示例报告保存到本地？仅供演示，不会写入任何文件。",.can_decide=true},
+    {.id=4,.title="整理本周项目清单",.status="已完成",.elapsed="04:26",.step=5,.done=5,.total=5},
+    {.id=2,.status="空闲中"}
+};
+
+static void set_scene(int n)
+{
+    scene=n;
+    preview_at=lv_tick_get();
+    memset(&model,0,sizeof(model));
+    model.online=model.demo=true;
+    model.app_count=n==1 ? 1 : 5;
+    memcpy(model.apps,samples,model.app_count*sizeof(wire_app_t));
+    strcpy(model.clock,"DEMO");
+    strcpy(model.zone,"本地示例");
+    if(n==2) {
+        wire_app_t *a=&model.apps[0];
+        strcpy(a->status,"已完成");
+        strcpy(a->elapsed,"03:52");
+        strcpy(a->detail,"steps\n+读取屏幕参数\n+生成卡片布局\n+调整触摸反馈\n+检查界面显示");
+        a->step=a->done=4;
+    }
+    page=HOME;
+}
+
+static void cancel_preview(void)
+{
+    if(preview) hidden=saved_hidden;
+    preview=guide=false;
+    page=HOME;
+    memset(&model,0,sizeof(model));
+    pending=(tap_t){0};
+    turning=result_live=deferred_home=false;
+    request_id[0]=0;
+}
 
 static bool eq(const char *a, const char *b) { return strcmp(a, b) == 0; }
 static bool valid_id(int id) { return id >= 0 && id < 5; }
@@ -243,8 +289,9 @@ static void home(void)
     label(18, 26, 150, "AI Monitor", &heading, WHITE, LV_TEXT_ALIGN_LEFT);
     rect(164, 11, 90, 30, model.demo ? NAVY : 0x133931, 8);
     label(164, 26, 90, model.demo ? "模拟演示" : "连接正常", &small, model.demo ? BLUE : TEAL, LV_TEXT_ALIGN_CENTER);
-    label(272, 26, 100, "USB 已连接", &small, SUB, LV_TEXT_ALIGN_LEFT);
-    fps_label = label(374, 26, 92, rate, &small, SUB, LV_TEXT_ALIGN_LEFT);
+    label(272, 26, 100, preview ? "离线体验" : "USB 已连接", &small, SUB, LV_TEXT_ALIGN_LEFT);
+    if(preview) label(374, 26, 92, "点按卡片", &small, SUB, LV_TEXT_ALIGN_LEFT);
+    else fps_label = label(374, 26, 92, rate, &small, SUB, LV_TEXT_ALIGN_LEFT);
     int n = model.app_count;
     if(n == 0) {
         label(30, 139, 740, model.zone, &body, SUB, LV_TEXT_ALIGN_CENTER);
@@ -313,6 +360,13 @@ static void home(void)
         area(12, y, 776, h, OPEN_APP, i);
     }
     rect(16, 424, 768, 1, EDGE, 0);
+    if(preview) {
+        snprintf(buf,sizeof(buf),"场景  %d / 3",scene+1);
+        label(12,452,250,buf,&body,SUB,LV_TEXT_ALIGN_CENTER);
+        button(275,427,250,50,"下一页 >",BG,BLUE,NEXT_SCENE,0);
+        button(538,427,250,50,"退出演示",BG,TEAL,LEAVE_DEMO,0);
+        return;
+    }
     button(12, 427, 250, 50, "首页", BG, BLUE, TO_HOME, 0);
     uint32_t count = (uint32_t)model.pending + (uint32_t)model.waiting;
     if(count>0) snprintf(buf, sizeof(buf), "待处理   %lu", (unsigned long)count);
@@ -328,6 +382,7 @@ static void detail(int i)
     if(a->count>1) snprintf(text, sizeof(text), "%s    %d/%d", name(a->id), a->index, a->count);
     else snprintf(text, sizeof(text), "%s", name(a->id));
     header(text, TO_HOME, a->count>1 ? NEXT_APP : NONE);
+    if(preview) label(655,27,135,"模拟演示",&small,BLUE,LV_TEXT_ALIGN_CENTER);
     int width = lv_text_get_width(text, strlen(text), &body, 0);
     icon(a->id, 0, 376-width/2, 27);
     const char *field = a->stale ? "原任务" :
@@ -548,10 +603,27 @@ static void redraw(void)
         return;
     }
     if(!model.online) {
-        label(0, 182, 800, "AI Monitor", &heading, WHITE, LV_TEXT_ALIGN_CENTER);
-        rect(366, 217, 68, 4, BLUE, 2);
-        label(0, 264, 800, "等待电脑连接", &body, WHITE, LV_TEXT_ALIGN_CENTER);
-        label(0, 306, 800, "请连接 USB 数据线，在电脑端选择实体设备", &small, SUB, LV_TEXT_ALIGN_CENTER);
+        if(guide) {
+            header("连接教程",TO_HOME,NONE);
+            const char *rows[]={
+                "01     用 USB 数据线接入板上标有 UART 的 Type-C 口。",
+                "02     烧录结束后，关闭网页串口和其他串口工具。",
+                "03     将 Windows 客户端完整解压，运行 AI Monitor.exe。",
+                "04     等待自动连接，或在设备连接页手动选择串口。"};
+            for(int i=0;i<4;i++) {
+                rect(46,83+i*73,708,62,CARD,10);
+                label(68,114+i*73,670,rows[i],&body,WHITE,LV_TEXT_ALIGN_LEFT);
+            }
+            label(0,423,800,"首次仅显示状态，可在电脑的监测设置中调整。",&small,TEAL,LV_TEXT_ALIGN_CENTER);
+        } else {
+            rect(367,72,66,5,BLUE,2);
+            label(0,122,800,"AI Monitor",&heading,WHITE,LV_TEXT_ALIGN_CENTER);
+            label(0,168,800,"多应用任务状态屏",&body,SUB,LV_TEXT_ALIGN_CENTER);
+            label(0,261,800,"等待电脑连接",&body,WHITE,LV_TEXT_ALIGN_CENTER);
+            label(0,295,800,"Windows   /   USB 数据线   /   UART 接口",&small,SUB,LV_TEXT_ALIGN_CENTER);
+            button(144,344,244,64,"体验演示",0x255fd5,WHITE,TRY_DEMO,0);
+            button(412,344,244,64,"连接教程",SOFT,BLUE,GUIDE,0);
+        }
         return;
     }
     if(page == DETAIL && current_app()<0) {
@@ -611,7 +683,40 @@ static void act(tap_t tap)
         redraw();
         return;
     }
-    if(!model.online || sleeping || model.asleep) return;
+    if(!model.online) {
+        if(tap.action==TRY_DEMO && !guide) {
+            saved_hidden=hidden;
+            hidden=false;
+            preview=true;
+            set_scene(0);
+        } else if(tap.action==GUIDE) guide=true;
+        else if(tap.action==TO_HOME) guide=false;
+        else return;
+        redraw();
+        return;
+    }
+    if(preview) {
+        int i=current_app();
+        if(tap.action==LEAVE_DEMO) cancel_preview();
+        else if(tap.action==NEXT_SCENE) set_scene((scene+1)%3);
+        else if(tap.action==OPEN_APP && (unsigned)tap.value<(unsigned)model.app_count) {
+            app_id=model.apps[tap.value].id;
+            page=DETAIL;
+        } else if(tap.action==TO_HOME) {
+            page=HOME;
+            preview_at=lv_tick_get();
+        } else if(page==DETAIL && i>=0 && model.apps[i].can_decide &&
+                  (tap.action==ALLOW || tap.action==DENY)) {
+            wire_app_t *a=&model.apps[i];
+            a->permit[0]=0;
+            a->can_decide=false;
+            strcpy(a->status,tap.action==ALLOW ? "已完成" : "已中断");
+            strcpy(a->detail,tap.action==ALLOW ? "模拟允许，未写入文件" : "模拟拒绝，未写入文件");
+        } else return;
+        redraw();
+        return;
+    }
+    if(sleeping || model.asleep) return;
     int ai = current_app(), ri = current_request();
     const wire_app_t *a = ai>=0 ? &model.apps[ai] : NULL;
     const wire_request_t *q = ri>=0 ? &model.requests[ri] : NULL;
@@ -800,6 +905,7 @@ static bool keep_home_tap(const wire_view_t *view)
 
 void ui_render(const wire_view_t *view)
 {
+    if(preview || guide) cancel_preview();
     if(view && model.online && model.asleep && view->online && view->asleep &&
        !view->locked && view->connection == model.connection && view->rev == model.rev) return;
     if(!view || !view->online || view->locked || view->asleep ||
@@ -904,7 +1010,7 @@ void ui_tick(void)
         pin_at=lv_tick_get();
     }
     bool deciding=page==DETAIL && !pinned && current>=0;
-    bool pause=multi && model.online && !model.locked && !model.asleep &&
+    bool pause=!preview && multi && model.online && !model.locked && !model.asleep &&
                (pressed || deciding || page==QUEUE || page==REQUEST);
     if(pause && (!holding || lv_tick_elaps(sent_at)>=750)) {
         holding=wire_touch("PAGE","pause",0);
@@ -917,6 +1023,10 @@ void ui_tick(void)
         frame_count = 0;
         fps_start = lv_tick_get();
         timer_text(fps_label, rate);
+    }
+    if(preview && page==HOME && !pressed && !pending.action && lv_tick_elaps(preview_at)>=8000) {
+        set_scene((scene+1)%3);
+        redraw();
     }
     if(page == EXITED && lv_tick_elaps(exited_at) >= 3000) {
         page = HOME;

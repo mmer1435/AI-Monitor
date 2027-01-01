@@ -11,8 +11,8 @@ SDK = Path(os.getenv('AIM_SDK', Path.home()/'aim-esp'))
 IDF = Path(os.getenv('IDF_PATH', SDK/'framework/esp-idf-v5.5.2'))
 STAGE = Path(os.getenv('AIM_STAGE', SDK/'ai-monitor-public')).resolve()
 BIN = STAGE/'build'
-NAME = 'AI Monitor ESP32-S3 V5.1.10'
-IMAGE = 'aim-5.1.10-full.bin'
+NAME = 'AI Monitor ESP32-S3 V5.2.0'
+IMAGE = 'aim-5.2.0-full.bin'
 
 
 def require(condition, reason):
@@ -43,15 +43,15 @@ def verify():
             require(raw[23]==1 and raw[-32:]==sha256(raw[:-32]).digest(), 'appended digest')
         parts[addr] = dict(file=filename,bytes=len(raw),sha256=sha256(raw).hexdigest())
     require(len(image)==cursor and cursor<=0x7d0000, 'size')
-    require((BIN/'ai_monitor.bin').read_bytes()[48:80].rstrip(b'\0')==b'5.1.10', 'version')
+    require((BIN/'ai_monitor.bin').read_bytes()[48:80].rstrip(b'\0')==b'5.2.0', 'version')
     return dict(board='Waveshare ESP32-S3-Touch-LCD-4.3 SKU 25948', target='esp32s3',
-                firmware='5.1.10', esp_idf='5.5.2', lvgl='9.2.2', physical_tested=False,
+                firmware='5.2.0', esp_idf='5.5.2', lvgl='9.2.2', physical_tested=False,
                 file=IMAGE, offset='0x0', bytes=len(image), sha256=sha256(image).hexdigest(), sections=parts)
 
 
 def export(report):
     files = {
-        IMAGE: BIN/IMAGE, 'aim-5.1.10-app.bin': BIN/'ai_monitor.bin', '使用说明.md': FW/'FLASH.md', 'BOARD.md': FW/'BOARD.md',
+        IMAGE: BIN/IMAGE, 'aim-5.2.0-app.bin': BIN/'ai_monitor.bin', '使用说明.md': FW/'FLASH.md', 'BOARD.md': FW/'BOARD.md',
         'licenses/Noto-Sans-SC-OFL.txt': FW/'main/assets/OFL.txt',
         'licenses/LVGL.txt': STAGE/'managed_components/lvgl__lvgl/LICENCE.txt',
         'licenses/ESP-IDF.txt': IDF/'LICENSE',

@@ -63,7 +63,7 @@ impl Check {
             let t = Instant::now();
             let usb = Link::connect(name, false).unwrap();
             let s = wait(&usb, 12, |s| s.state == State::Locked && s.blanks == 1);
-            assert_eq!(s.firmware, "5.1.10");
+            assert_eq!(s.firmware, "5.2.0");
             assert_eq!(s.session, 1);
             let proof = usb.device_proof().unwrap();
             assert!(identity.as_ref().is_none_or(|old| *old == proof));

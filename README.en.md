@@ -8,7 +8,13 @@ Track AI tasks on a Windows desktop or a dedicated 4.3-inch USB touchscreen. See
 
 | Windows host | Display firmware | Protocol | License |
 | --- | --- | --- | --- |
-| V5.1.2 · Rust · x64 | V5.1.10 · ESP32-S3 | USB UART v2 | [GPL-3.0-only](LICENSE) |
+| V5.2.0 · Rust · x64 | V5.2.0 · ESP32-S3 | USB UART v2 | [GPL-3.0-only](LICENSE) |
+
+![R4 on a desk](docs/images/r4/03-desk.jpg)
+
+These R4 renders use sample data. V5.2.0 passed USB communication tests on the original 4.3-inch touchscreen. Browser flashing failed during serial synchronization. Use the firmware ZIP from [GitHub Releases](https://github.com/mmer1435/AI-Monitor/releases/tag/v5.2.0).
+
+[Web flashing instructions](#waveshare-web-flashing) · [Windows setup](#quick-start) · [Releases](https://github.com/mmer1435/AI-Monitor/releases) · [R4 gallery](docs/GALLERY.md)
 
 ## Currently Supported Applications (Extensible)
 
@@ -136,6 +142,19 @@ Open the 3MF files as projects in Bambu Studio and preserve the original scale a
 
 Disconnect power before assembly. Avoid applying pressure to the glass or ribbon cables. Material shrinkage, printer calibration and USB connector dimensions may affect the fit.
 
+## Waveshare web flashing
+
+Use only the original ESP32-S3-Touch-LCD-4.3 touch model, SKU 25948. Back up the existing firmware and data before writing. The AI Monitor project is not yet public on Waveshare. Wait for its listing. The factory demo in the [board directory](https://hub.waveshare.net/devices/ESP32-S3-Touch-LCD-4.3) is a different firmware.
+
+1. Connect a data cable to **UART** and close any serial monitor or running host.
+2. Once available, open the AI Monitor listing in desktop Edge or Chrome. Confirm the board and full image. Choose **网页直接烧录** and select the correct port.
+3. Wait for verification, close the flasher and reset if necessary. Tap **体验演示** to explore three local examples. Tap **下一页 >** to move to the next example. Opening a card pauses the carousel. No real commands are sent.
+4. Start the Windows host. Its first valid screen update replaces the local preview.
+
+[Official browser guide](https://hub.waveshare.net/help/flashing) · [Manual flash and recovery](firmware/FLASH.md)
+
+![A simulated request](docs/images/r4/07-confirm.jpg)
+
 ## Quick start
 
 GitHub's **Download ZIP** contains source code. [Build a portable Windows package](docs/BUILD.md) or start with a trusted package for your version.
@@ -143,7 +162,7 @@ GitHub's **Download ZIP** contains source code. [Build a portable Windows packag
 ### Desktop only
 
 1. Extract the entire portable package into a writable folder. Run `AI Monitor.exe`. The packaged app needs neither Python nor Rust.
-2. Select **监测设置** (Monitoring settings). Choose apps and visibility, then **保存** (Save). All five adapters and full details are enabled by default.
+2. Select **监测设置** (Monitoring settings). Choose apps and visibility, then **保存** (Save). All five adapters start enabled. A fresh installation shows status only.
 3. Select **进入完整模式** (Full Mode). Open the control panel with F2 and choose **本机监测** (Local) or **模拟演示** (Demo).
 4. Start a task in a supported desktop application. Select the lower part of a detail card to request a window switch. Check the actual session in the original app.
 
@@ -151,7 +170,7 @@ GitHub's **Download ZIP** contains source code. [Build a portable Windows packag
 
 Use the **Waveshare ESP32-S3 with the original 4.3-inch capacitive touchscreen**, 800 × 480, 16 MB flash and 8 MB PSRAM. Versions 4.3B, 4.3C and non-touch boards are unverified. Read the [board notes](firmware/BOARD.md) and [flash and recovery guide](firmware/FLASH.md) before writing to a board.
 
-1. Select **仅状态** (Status Only) in monitoring settings before connecting if details are sensitive.
+1. Check **仅状态** (Status Only) before connecting, especially if you imported older settings.
 2. Connect a USB-C data cable to the **UART** port. Keep the Windows host running.
 3. Check for **连接正常** (Connected) and verify the firmware version. If prompted, select the correct COM port. Check the cable, driver and competing serial programs if detection fails.
 
@@ -188,6 +207,6 @@ F2 controls · F8 diagnostics · F9 devices · F10 compact mode. Closing the win
 
 Windows reads enabled local work records, processes and window information. There is no built-in cloud reporting. USB serial traffic is unencrypted. Connect only trusted hardware. Share synthetic examples when reporting issues.
 
-[Architecture and protocol](docs/PROTOCOL.md) · [Copyright and source](COPYRIGHT.md) · [Third-party icons and dependencies](THIRD_PARTY_NOTICES.md) · [AI disclosure](AI_DISCLOSURE.md) · [Limitations](DISCLAIMER.md)
+[Architecture and protocol](docs/PROTOCOL.md) · [Copyright and source](COPYRIGHT.md) · [Application marks and dependencies](THIRD_PARTY_NOTICES.md) · [AI disclosure](AI_DISCLOSURE.md) · [Limitations](DISCLAIMER.md)
 
 The Windows host and ESP32 firmware are licensed under [GPL-3.0-only](LICENSE). The 3D-printable enclosure designs are licensed under the [MIT License](hardware/enclosures/LICENSE).

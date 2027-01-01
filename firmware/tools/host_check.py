@@ -31,10 +31,11 @@ def ui_check(tmp):
     run(tmp, ZIG, 'cc', '-std=gnu11', '-O0', '-g0', '-DLV_CONF_SKIP', '-DLV_COLOR_DEPTH=16',
         '-DLV_USE_STDLIB_MALLOC=LV_STDLIB_CLIB', '-I'+str(LV), '-Imain',
         'ui_check.c', 'assets.S', '@sources.rsp', '-o', 'ui.exe')
-    run(tmp, tmp/'ui.exe')
+    result = run(tmp, tmp/'ui.exe', stdout=subprocess.PIPE)
+    print(result.stdout.decode('utf-8',errors='replace'), flush=True)
     if '--preview' in sys.argv:
         from PIL import Image
-        dest = HERE.parents[1]/'docs/firmware-preview'
+        dest = Path(os.getenv('AIM_PREVIEW_DIR', HERE.parents[1]/'docs/firmware-preview'))
         dest.mkdir(parents=True, exist_ok=True)
         for path in sorted(tmp.glob('*.rgb565')):
             if '--466' in sys.argv and not path.stem.endswith('466'):

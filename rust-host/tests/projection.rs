@@ -259,12 +259,14 @@ fn review_requires_explicit_visible_return() {
     for (fw, only, expected) in [
         ("5.1.9", false, true),
         ("5.1.10", false, true),
+        ("5.2.0", false, true),
         ("5.1.8", false, false),
         ("5.1.100", false, false),
         ("5.1.10-beta", false, false),
         ("", false, false),
         ("5.1.9", true, false),
         ("5.1.10", true, false),
+        ("5.2.0", true, false),
     ] {
         let mut d = live();
         let mut j = request(0, 3, false, true);

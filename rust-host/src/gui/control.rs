@@ -205,7 +205,7 @@ impl Host {
             Change::Order(i, k) => c.order.swap(i, k),
             Change::DefaultOrder => c.order = Settings::default().order,
             Change::Reset => {
-                c = Settings::default();
+                c = Settings::first_run();
                 self.go(Page::Settings, false)
             }
             Change::Port(s) => {

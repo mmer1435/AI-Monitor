@@ -387,7 +387,7 @@ pub(super) fn paint(a: &Host, f: &Full, p: &mut Canvas, icons: &mut Icons, page:
                 758,
                 16,
                 SUB,
-                "监测、连接与后台运行偏好将重置，隐私模式恢复为完整显示。",
+                "监测、连接与后台运行偏好将重置，隐私模式恢复为仅状态。",
             );
             p.center(
                 400,

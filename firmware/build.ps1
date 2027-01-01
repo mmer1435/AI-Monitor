@@ -51,7 +51,7 @@ try {
     if ($LASTEXITCODE) {throw 'Build failed'}
     python -B -m esptool --chip esp32s3 image_info --version 2 ai_monitor.bin
     if ($LASTEXITCODE) {throw 'Image check failed'}
-    python -B -m esptool --chip esp32s3 merge_bin -o aim-5.1.10-full.bin '@flash_args'
+    python -B -m esptool --chip esp32s3 merge_bin -o aim-5.2.0-full.bin '@flash_args'
     if ($LASTEXITCODE) {throw 'Merge failed'}
     python -B -X utf8 "$PSScriptRoot\tools\package.py" --verify
     if ($LASTEXITCODE) {throw 'Segment verification failed'}

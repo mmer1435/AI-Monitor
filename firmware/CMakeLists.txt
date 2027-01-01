@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 set(IDF_TARGET "esp32s3")
-set(PROJECT_VER "5.1.10")
+set(PROJECT_VER "5.2.0")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(ai_monitor)
 

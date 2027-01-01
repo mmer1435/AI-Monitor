@@ -4,16 +4,22 @@
 
 # AI Monitor
 
-**给你的 AI 助手，配一块独立的任务状态屏。**
+**你的 AI 还在工作，还是在等你确认？**
 
-让 AI 在后台工作，让你随时知道它们在做什么。
+把五款 AI 助手的任务状态放到桌上一块 4.3 英寸触摸屏。看见黄色提醒，再回到原应用处理。电脑继续跑任务，小屏负责显示和触摸。
 
-Windows 原生应用 · 5 款 AI 助手 · 多会话并行监测 · ESP32 触摸屏 · 3D 打印外壳
+![深色 R4 桌面屏，五款 AI 任务状态同屏显示](docs/images/r4/01-hero.jpg)
+
+[🖥️ 下载 Windows 客户端](https://github.com/mmer1435/AI-Monitor/releases/download/v5.2.0/AI.Monitor.V5.2.0.Windows.x64.zip) · [⚡ 下载 ESP32 固件](https://github.com/mmer1435/AI-Monitor/releases/download/v5.2.0/AI.Monitor.ESP32-S3.V5.2.0.zip) · [📦 MakerWorld 下载打印](https://makerworld.com.cn/zh/models/3514184)
+
+[Windows 使用步骤](https://github.com/mmer1435/AI-Monitor#aim-start) · [微雪网页烧录说明](https://github.com/mmer1435/AI-Monitor#aim-flash) · [R4 外壳文件](https://github.com/mmer1435/AI-Monitor/tree/main/hardware/enclosures/tablet-r4/) · [产品图集](https://github.com/mmer1435/AI-Monitor/blob/main/docs/GALLERY.md)
+
+V5.2.0 已通过原版 4.3 英寸触摸屏的 USB 通信测试。微雪项目待审核，网页烧录在串口握手阶段未通过，请优先下载固件包。产品图为 R4 外壳渲染图，界面使用模拟数据。
 
 [![Stars](https://img.shields.io/github/stars/mmer1435/AI-Monitor?style=flat-square)](https://github.com/mmer1435/AI-Monitor/stargazers)
 [![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square)](docs/BUILD.md)
-[![Host](https://img.shields.io/badge/Host-V5.1.2-blue?style=flat-square)](rust-host/)
-[![Firmware](https://img.shields.io/badge/Firmware-V5.1.10-orange?style=flat-square)](firmware/)
+[![Host](https://img.shields.io/badge/Host-V5.2.0-blue?style=flat-square)](rust-host/)
+[![Firmware](https://img.shields.io/badge/Firmware-V5.2.0-orange?style=flat-square)](firmware/)
 [![ESP32](https://img.shields.io/badge/ESP32--S3-Supported-red?style=flat-square)](firmware/BOARD.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-green?style=flat-square)](LICENSE)
 [![3D Print](https://img.shields.io/badge/3D_Print-MIT-green?style=flat-square)](hardware/enclosures/)
@@ -86,6 +92,10 @@ Windows 原生应用 · 5 款 AI 助手 · 多会话并行监测 · ESP32 触摸
 |---|---|---|
 | 在 Windows 上读取本地 AI 应用的工作状态，支持后台运行和桌面预览。 | 通过一根 USB 数据线连接 ESP32 触摸屏，将任务状态显示在独立屏幕上。 | 同时查看多个 AI 助手和多个独立会话的执行情况。 |
 
+| 一个任务做到哪了 | 哪些任务还在跑 |
+| --- | --- |
+| ![单任务进度](docs/images/r4/05-solo.jpg) | ![多任务状态](docs/images/r4/06-multi.jpg) |
+
 ### 01 · 一眼看清所有 AI 的工作状态
 
 假设你同时安排了以下五项工作。
@@ -103,6 +113,10 @@ Windows 原生应用 · 5 款 AI 助手 · 多会话并行监测 · ESP32 触摸
 你可以快速判断当前最需要处理的事情。
 
 正在工作的 AI 可以继续运行，已经完成的任务可以稍后检查，等待审批和输入的任务则可以优先处理。
+
+![仅用于练习的确认界面](docs/images/r4/07-confirm.jpg)
+
+**模拟确认只作用于样例。** 真实请求仍在原应用处理。切换窗口后请核对会话和具体操作。
 
 ### 02 · 用颜色判断 AI 是否还在工作
 
@@ -300,6 +314,29 @@ Windows 程序内置了与实体屏相对应的预览界面。
 
 ## 快速开始
 
+**先选一种体验方式**
+
+| 手头有的设备 | 第一步 | 接下来 |
+| --- | --- | --- |
+| 已装好固件的小屏 | 供电后点「体验演示」 | 看三组场景，点卡片看详情，再用「下一页 >」翻页 |
+| 准备首刷的原版触摸屏 | [核对型号和备份](firmware/FLASH.md) | 按[网页烧录步骤](#aim-flash)操作，关闭网页串口再启动客户端 |
+| 只有 Windows 电脑 | 解压完整便携包，运行 `AI Monitor.exe` | 进入完整模式，按 F2 选择「模拟演示」或「本机监测」 |
+
+首次启动显示连接页，开机自启动和后台启动均关闭。五款应用默认启用，隐私选项为「仅状态」。需要查看任务内容时，在可信桌面进入「监测设置」更改隐私显示并保存。关闭窗口只隐藏到托盘，右键托盘图标选「退出」才能释放串口。
+
+![Windows 客户端和桌面屏的独立模拟场景](docs/images/r4/04-windows.jpg)
+
+*两端各自展示模拟数据。电脑界面来自离屏测试，展示开启详情后的模拟效果。真实监测需要 Windows 上位机运行，实际进度取决于应用的本机记录。*
+
+<details>
+<summary>查看设备连接页及排查方法</summary>
+
+![Windows 离屏测试的设备连接页](docs/images/r4/lite.png)
+
+图中关闭了自动连接以便离屏测试。新装默认开启自动连接和断开后重连。找不到端口时，先检查数据线是否接到 UART、关闭网页烧录窗口，再点「刷新端口」。仍有多个候选时，在设备管理器中比较拔插前后的 COM 口，手动选择对应端口。
+
+</details>
+
 > [!TIP]
 > 如果你不熟悉编程，可以直接复制下方的提示词，让你的 AI 编程助手协助完成部署。
 
@@ -467,38 +504,22 @@ GitHub 中的 **Code → Download ZIP** 下载的是项目源码，使用前需�
 
 <a name="aim-flash"></a>
 
-### 固件烧录与连接
+### 微雪网页烧录与连接
 
-```text
-准备开发板
-    ↓
-检查出厂显示及触摸功能
-    ↓
-备份原有固件和数据
-    ↓
-编译并校验 AI Monitor 固件
-    ↓
-烧录 ESP32-S3
-    ↓
-连接 UART Type-C 接口
-    ↓
-启动 Windows 上位机
-    ↓
-连接正常
-```
+只适用于 **ESP32-S3-Touch-LCD-4.3 触摸版，SKU 25948，N16R8**。请先检查显示与触摸，核对丝印并备份需要保留的固件和数据。首刷会覆盖原程序和部分配置。
 
-推荐先完成裸板测试，确认显示、触摸和通信均正常后，再装入外壳。
+> 当前候选版尚未在微雪公开。请在项目上线后按以下步骤操作。若[型号目录](https://hub.waveshare.net/devices/ESP32-S3-Touch-LCD-4.3)只有官方综合示例，请勿用它代替 AI Monitor。
 
-1. 使用支持数据传输的 USB Type-C 线。
-2. 连接开发板上标有 **UART** 的接口。
-3. 启动 AI Monitor Windows 上位机。
-4. 等待设备自动识别和连接。
-5. 在小屏首页确认「连接正常」。
-6. 核对固件版本并测试触摸操作。
+1. 退出占用串口的程序，将数据线接到板上 **UART** 口。
+2. 在桌面 Edge 或 Chrome 打开微雪的 **AI Monitor** 项目页，核对完整型号和固件版本，选「网页直接烧录」并授权对应串口。
+3. 等待校验完成，关闭烧录窗口。复位后点「体验演示」，先试试翻页和触摸详情。
+4. 双击已完整解压的 Windows 客户端，等待自动连接。核对小屏首页「连接正常」和设置中的版本号，再装外壳。
 
-首次烧录会改变开发板原有程序和分区内容，请提前准备可用的恢复备份。
+| 第一次通电 | 连接提示 |
+| --- | --- |
+| ![板端等待连接](docs/images/r4/waiting.png) | ![板端连接教程](docs/images/r4/guide.png) |
 
-👉 [固件编译教程](docs/BUILD.md) · [烧录与恢复教程](firmware/FLASH.md)
+[微雪官方网页烧录指南](https://hub.waveshare.net/help/flashing) · [手动烧录与恢复](firmware/FLASH.md) · [源码构建](docs/BUILD.md)
 
 <div align="right">
 
@@ -528,6 +549,12 @@ GitHub 中的 **Code → Download ZIP** 下载的是项目源码，使用前需�
 | [下载模型](hardware/enclosures/tablet-r4/) | [下载模型](hardware/enclosures/triangular-v1.1/) |
 
 ### 01 · 平板式外壳 R4
+
+| 右侧 UART 数据口与两只支脚 | 前盖、屏模组、板卡与背壳 |
+| --- | --- |
+| ![背部接线](docs/images/r4/09-rear.jpg) | ![R4 结构示意](docs/images/r4/10-exploded.jpg) |
+
+*结构分解仅为展示，装配时请勿拆分屏幕和开发板。*
 
 **当前推荐方案，已经过实际打印、装配和使用测试。**
 
@@ -776,7 +803,7 @@ ESP32 实体屏
 你也可以直接关闭某个应用的监测开关，停止读取该应用的工作记录。
 
 > [!NOTE]
-> 默认配置会开启五款应用的监测并完整显示可用信息。
+> 首次启动默认启用五款应用，隐私显示为「仅状态」。原有设置按已保存的选择恢复。
 >
 > 「仅状态」用于限制显示内容。USB 串口通信采用明文传输，请仅连接自己信任的设备。提交问题前，请勿公开包含私人任务、密钥或个人信息的日志和截图。
 
@@ -834,8 +861,8 @@ flowchart TD
 
 | 模块 | 版本 |
 |---|---|
-| Windows 上位机 | V5.1.2 |
-| ESP32 固件 | V5.1.10 |
+| Windows 上位机 | V5.2.0 |
+| ESP32 固件 | V5.2.0 |
 | USB 通信协议 | v2 |
 | 平板式外壳 | R4 |
 | 三棱柱外壳 | V1.1 |
@@ -1133,13 +1160,13 @@ Copyright © 2026 [mmer1435](https://github.com/mmer1435) and contributors.
 | ESP32 固件 | [GPL-3.0-only](LICENSE) |
 | 项目自有构建工具及文档 | [GPL-3.0-only](LICENSE) |
 | 3D 打印外壳设计 | [MIT License](hardware/enclosures/LICENSE) |
-| 第三方组件、字体及应用图标 | 遵循各自的许可及权利要求 |
+| 第三方组件与字体 | 遵循各自的许可及权利要求 |
 
 ### 第三方应用与商标声明
 
 本项目为独立开发的开源工具，与 OpenAI、DeepSeek、字节跳动、月之暗面、腾讯、微雪电子及拓竹等相关公司不存在官方隶属、合作或背书关系。
 
-项目中出现的第三方应用名称、图标及商标仅用于应用识别、兼容性说明和功能展示，相关权利归各自权利人所有。
+第三方应用名称与商标用于兼容性说明，权利归各自权利人所有。五组几何识别标记为本项目绘制。
 
 本项目无意侵犯任何第三方的合法权益，也不鼓励任何形式的侵权行为。
 
