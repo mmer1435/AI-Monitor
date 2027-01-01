@@ -20,6 +20,12 @@ Windows 原生应用 · 5 款 AI 助手 · 多会话并行监测 · ESP32 触摸
 
 🇨🇳 **简体中文** · 🇺🇸 [English](README.en.md)
 
+⚡ **微雪网页快捷烧录**　｜　🖥️ **Windows 客户端**　｜　📦 **[MakerWorld 下载打印](https://makerworld.com.cn/zh/models/3514184)**
+
+> AI Monitor V5.2.0 已提交微雪固件社区审核，审核通过后开放网页烧录。
+>
+> 适用设备为 ESP32-S3-Touch-LCD-4.3 原版触摸屏。
+
 [📖 项目介绍](#aim-intro) · [✨ 功能展示](#aim-features) · [🚀 快速开始](#aim-start) · [📟 制作实体屏](#aim-hardware) · [🧊 3D 打印模型](#aim-cases) · [❓ 常见问题](#aim-faq) · [💬 提交反馈](https://github.com/mmer1435/AI-Monitor/issues)
 
 </div>
